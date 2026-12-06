@@ -15,6 +15,10 @@ import json
 import uuid
 import re
 import shutil
+import socket
+import ipaddress
+import secrets
+import http.cookies
 import subprocess
 import mimetypes
 import urllib.parse
@@ -71,6 +75,139 @@ except ImportError:
 
 PDF_CACHE = {"texto_completo": "", "secoes": []}
 
+# ---------------------------------------------------------------------------
+# Segurança — fix/seguranca-servidor-p0
+# ---------------------------------------------------------------------------
+# Bind padrão: só localhost. Expor na LAN exige MONTANHA_HOST=0.0.0.0 explícito
+# (nesse caso, defina MONTANHA_TOKEN — ver _require_token abaixo).
+MONTANHA_HOST = os.environ.get("MONTANHA_HOST", "127.0.0.1")
+# Limite de upload (MB) e tamanho máximo de corpo JSON (bytes).
+MAX_UPLOAD_BYTES = int(os.environ.get("MONTANHA_MAX_UPLOAD_MB", "500")) * 1024 * 1024
+MAX_JSON_BYTES = 10 * 1024 * 1024
+ALLOWED_UPLOAD_EXTS = {
+    ".mp4", ".mov", ".mkv", ".webm", ".avi",
+    ".mp3", ".wav", ".aac", ".m4a", ".ogg", ".flac",
+    ".png", ".jpg", ".jpeg", ".gif", ".webp",
+}
+# Token local para rotas /api/ mutantes. Se MONTANHA_TOKEN estiver definido ele
+# é exigido de TODOS os clientes; senão, gera-se um token efêmero por boot e
+# ele só é exigido de clientes fora do loopback (o front local, servido na
+# mesma origem, continua funcionando sem configuração extra).
+MONTANHA_TOKEN_EXPLICIT = bool(os.environ.get("MONTANHA_TOKEN"))
+AUTH_TOKEN = os.environ.get("MONTANHA_TOKEN") or secrets.token_urlsafe(32)
+# Rotas POST /api/ que alteram estado (exigem token conforme _require_token).
+MUTATING_API_PATHS = {
+    "/api/import-cloud-url", "/api/tts", "/api/silence-detect",
+    "/api/detect-silence", "/api/generate-subtitles", "/api/auto-captions",
+    "/api/cleanup-tts-cache", "/api/export-final", "/api/save-project",
+    "/api/load-project", "/api/delete-project", "/api/delete-media",
+    "/api/save-caption-segments", "/api/open-folder", "/api/upload",
+    "/",  # POST multipart do front (download_url, transcrever, pdf, foto)
+}
+# Hosts permitidos para download (TikTok / Instagram / YouTube + CDNs deles).
+DOWNLOAD_ALLOWED_HOSTS = (
+    "tiktok.com", "instagram.com", "youtube.com", "youtu.be",
+    "youtube-nocookie.com", "tiktokcdn.com", "cdninstagram.com",
+    "fbcdn.net", "googlevideo.com", "ytimg.com",
+)
+
+
+def _is_within(path: Path, base: Path) -> bool:
+    try:
+        return path.is_relative_to(base)
+    except Exception:
+        return False
+
+
+def _allowed_media_dirs():
+    return [d.resolve() for d in (DOWNLOADS_DIR, UPLOAD_DIR, OUTPUT_DIR)]
+
+
+def _resolve_media_path(value):
+    """Resolve um caminho de mídia SOMENTE dentro dos diretórios permitidos.
+
+    Aceita caminho absoluto (precisa estar dentro de Downloads/uploads/exports)
+    ou nome relativo (procurado dentro desses diretórios). Retorna o Path
+    resolvido ou None quando fora da allowlist / inexistente (relativo).
+    """
+    if not value:
+        return None
+    value = str(value).strip()
+    if not value:
+        return None
+    p = Path(value)
+    if p.is_absolute():
+        try:
+            resolved = p.resolve()
+        except Exception:
+            return None
+        if any(_is_within(resolved, d) for d in _allowed_media_dirs()):
+            return resolved
+        return None
+    for base in _allowed_media_dirs():
+        try:
+            candidate = (base / value).resolve()
+        except Exception:
+            continue
+        if _is_within(candidate, base) and candidate.exists() and candidate.is_file():
+            return candidate
+    return None
+
+
+def _validate_project_id(pid):
+    """IDs de projeto: só [A-Za-z0-9_-], até 64 chars. Rejeita ../, / e vazio."""
+    if isinstance(pid, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", pid):
+        return pid
+    return None
+
+
+def _validate_download_url(url):
+    """Valida URL de download contra SSRF. Retorna (True, '') ou (False, motivo)."""
+    if not url or not isinstance(url, str):
+        return False, "URL vazia"
+    parsed = urllib.parse.urlparse(url.strip())
+    if parsed.scheme not in ("http", "https"):
+        return False, "Só são aceitas URLs http(s)"
+    if parsed.username or parsed.password:
+        return False, "URL com credenciais não é permitida"
+    host = (parsed.hostname or "").lower()
+    if not host:
+        return False, "URL sem host"
+    if not any(host == h or host.endswith("." + h) for h in DOWNLOAD_ALLOWED_HOSTS):
+        return False, f"Host não permitido para download: {host} (só TikTok, Instagram e YouTube)"
+    try:
+        infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
+    except Exception:
+        return False, f"Não foi possível resolver o host: {host}"
+    for info in infos:
+        try:
+            ip = ipaddress.ip_address(info[4][0])
+        except Exception:
+            continue
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+            return False, f"Host resolve para IP privado/reservado: {ip}"
+    return True, ""
+
+
+def _allowed_cors_origins():
+    origins = {"http://localhost", "http://127.0.0.1"}
+    extra = os.environ.get("MONTANHA_CORS_ORIGINS", "")
+    for item in extra.split(","):
+        item = item.strip()
+        if item:
+            origins.add(item.rstrip("/"))
+    return origins
+
+
+def _cors_origin_allowed(origin):
+    if not origin:
+        return False
+    parsed = urllib.parse.urlparse(origin)
+    host = (parsed.hostname or "").lower()
+    if host in ("localhost", "127.0.0.1", "::1"):
+        return True
+    return origin.rstrip("/") in _allowed_cors_origins()
+
 def notify_android_media_scanner(file_path: str):
     """Notifica o scanner do Android para que o arquivo apareça instantaneamente na galeria e downloads."""
     fp_str = str(file_path)
@@ -121,10 +258,65 @@ def dividir_em_capitulos(texto):
 
 class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
     def end_headers(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, HEAD")
-        self.send_header("Access-Control-Allow-Headers", "Range, Content-Type, Authorization")
+        # CORS restrito: só localhost/127.0.0.1 por padrão (+ MONTANHA_CORS_ORIGINS).
+        # Sem Origin (curl, app nativo) nenhum cabeçalho CORS é enviado.
+        origin = self.headers.get("Origin")
+        if origin and _cors_origin_allowed(origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, HEAD")
+            self.send_header("Access-Control-Allow-Headers", "Range, Content-Type, Authorization, X-MONTANHA-TOKEN")
+        self.send_header("X-Content-Type-Options", "nosniff")
         super().end_headers()
+
+    def _client_is_loopback(self):
+        host = (self.client_address or ("",))[0] if self.client_address else ""
+        try:
+            return ipaddress.ip_address(host).is_loopback
+        except Exception:
+            return host in ("127.0.0.1", "::1", "localhost")
+
+    def _request_token(self):
+        """Token enviado pelo cliente: header X-MONTANHA-TOKEN ou cookie."""
+        token = self.headers.get("X-MONTANHA-TOKEN")
+        if token:
+            return token
+        cookie_header = self.headers.get("Cookie")
+        if cookie_header:
+            try:
+                jar = http.cookies.SimpleCookie()
+                jar.load(cookie_header)
+                if "montanha_token" in jar:
+                    return jar["montanha_token"].value
+            except Exception:
+                pass
+        return None
+
+    def _is_cross_site(self):
+        """True se Origin/Referer indicam outro site (CSRF / DNS-rebinding)."""
+        origin = self.headers.get("Origin")
+        if origin:
+            return not _cors_origin_allowed(origin)
+        referer = self.headers.get("Referer")
+        if referer:
+            return not _cors_origin_allowed(referer)
+        return False
+
+    def _require_token(self):
+        """True se a requisição pode executar uma rota mutante.
+
+        Token explícito (MONTANHA_TOKEN): exigido de todos. Token efêmero:
+        exigido só de clientes fora do loopback; o front local (mesma origem,
+        localhost) e os testes locais continuam funcionando sem configuração.
+        O front servido de localhost recebe o token como cookie HttpOnly
+        (ver do_GET "/") e o envia automaticamente.
+        """
+        if MONTANHA_TOKEN_EXPLICIT or not self._client_is_loopback():
+            token = self._request_token()
+            if not token:
+                return False
+            return secrets.compare_digest(token, AUTH_TOKEN)
+        return True
 
     def do_OPTIONS(self):
         self.send_response(200)
@@ -146,6 +338,15 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+            # O navegador local recebe o token como cookie HttpOnly + SameSite:
+            # o front passa a enviá-lo sozinho nas rotas mutantes, sem expor
+            # o token no JS. Só para clientes loopback — um navegador remoto
+            # na LAN não recebe o cookie e precisa do header.
+            if self._client_is_loopback():
+                self.send_header(
+                    "Set-Cookie",
+                    f"montanha_token={AUTH_TOKEN}; Path=/; HttpOnly; SameSite=Lax",
+                )
             self.end_headers()
             with open(index_file, "rb") as f:
                 self.wfile.write(f.read())
@@ -247,7 +448,11 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
             if not file_param:
                 self.send_error(400, "Missing file parameter")
                 return
-            target_path = Path(file_param).resolve()
+            # Só serve arquivos dentro dos diretórios de mídia permitidos.
+            target_path = _resolve_media_path(file_param)
+            if target_path is None:
+                self.send_error(403, "Access Denied")
+                return
             if not target_path.exists() or not target_path.is_file():
                 self.send_error(404, "File not found")
                 return
@@ -296,8 +501,15 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
             self._serve_file_with_range(target_path)
             return
 
-        # 4. ADB Camera Sync (Redmi 12 over USB)
+        # 4. ADB Camera Sync (Redmi 12 over USB) — GET com efeito colateral:
+        # exige token nas mesmas condições das rotas POST mutantes.
         elif parsed.path == "/api/adb-camera":
+            if self._is_cross_site():
+                self._send_json({"status": "error", "message": "Requisição cross-site recusada"}, 403)
+                return
+            if not self._require_token():
+                self._send_json({"status": "error", "message": "Token inválido ou ausente (header X-MONTANHA-TOKEN)"}, 401)
+                return
             try:
                 cmd = ["adb", "shell", "ls", "-t", "/sdcard/DCIM/Camera/*.mp4"]
                 res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
@@ -320,8 +532,12 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                 self._send_json({"status": "error", "message": f"Erro ADB: {str(e)}"})
             return
 
-        # 5. Static Files in public/
+        # 5. Static Files in public/ — o caminho resolvido precisa ficar
+        # dentro de PUBLIC_DIR, senão é traversal (ex.: /..%2fserver.py).
         static_file = (PUBLIC_DIR / parsed.path.lstrip("/")).resolve()
+        if not _is_within(static_file, PUBLIC_DIR.resolve()):
+            self.send_error(403, "Access Denied")
+            return
         if static_file.exists() and static_file.is_file():
             self._serve_file_with_range(static_file)
             return
@@ -332,12 +548,39 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
         raw_path = urllib.parse.unquote(self.path)
         parsed = urllib.parse.urlparse(raw_path)
         content_type = self.headers.get("Content-Type", "")
-        content_length = int(self.headers.get("Content-Length", 0))
+        try:
+            content_length = int(self.headers.get("Content-Length", 0) or 0)
+        except ValueError:
+            self._send_json({"status": "error", "message": "Content-Length inválido"}, 400)
+            return
+        if content_length < 0:
+            self._send_json({"status": "error", "message": "Content-Length inválido"}, 400)
+            return
+        # Rotas mutantes: primeiro o bloqueio cross-site (CSRF), depois o
+        # token (ver _require_token) — antes de ler o corpo.
+        if parsed.path in MUTATING_API_PATHS:
+            if self._is_cross_site():
+                self._send_json({"status": "error", "message": "Requisição cross-site recusada"}, 403)
+                return
+            if not self._require_token():
+                self._send_json({"status": "error", "message": "Token inválido ou ausente (header X-MONTANHA-TOKEN)"}, 401)
+                return
+        # Limite de upload: recusa antes de ler o corpo em memória.
+        if parsed.path == "/api/upload" and content_length > MAX_UPLOAD_BYTES:
+            self._send_json({"status": "error", "message": f"Upload excede o limite de {MAX_UPLOAD_BYTES // (1024 * 1024)} MB"}, 413)
+            return
+        if "application/json" in content_type and content_length > MAX_JSON_BYTES:
+            self._send_json({"status": "error", "message": "Corpo JSON excede o limite"}, 413)
+            return
 
         # A. JSON POST Requests (Video Studio Engine APIs)
         if "application/json" in content_type:
-            raw_body = self.rfile.read(content_length).decode("utf-8")
-            body = json.loads(raw_body) if raw_body else {}
+            try:
+                raw_body = self.rfile.read(content_length).decode("utf-8")
+                body = json.loads(raw_body) if raw_body else {}
+            except (ValueError, UnicodeDecodeError):
+                self._send_json({"status": "error", "message": "Corpo JSON inválido"}, 400)
+                return
 
             # Import Cloud URL (Drive, Dropbox, Photos, Web)
             if parsed.path == "/api/import-cloud-url":
@@ -345,6 +588,10 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                 formato = body.get("formato") or body.get("format") or "video"
                 if not url:
                     self._send_json({"status": "error", "message": "URL vazia"})
+                    return
+                ok_url, url_err = _validate_download_url(url)
+                if not ok_url:
+                    self._send_json({"status": "error", "message": url_err}, 400)
                     return
                 try:
                     import yt_dlp
@@ -357,13 +604,21 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                                 "preferredcodec": "mp3",
                                 "preferredquality": "192",
                             }],
-                            "quiet": True
+                            "quiet": True,
+                            "noplaylist": True,
+                            "socket_timeout": 15,
+                            "retries": 3,
+                            "max_filesize": MAX_UPLOAD_BYTES,
                         }
                     else:
                         ydl_opts = {
                             "outtmpl": str(DOWNLOADS_DIR / "%(title)s.%(ext)s"),
                             "format": "best[ext=mp4]/best",
-                            "quiet": True
+                            "quiet": True,
+                            "noplaylist": True,
+                            "socket_timeout": 15,
+                            "retries": 3,
+                            "max_filesize": MAX_UPLOAD_BYTES,
                         }
                     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                         info = ydl.extract_info(url, download=True)
@@ -377,19 +632,9 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                         "path": filename
                     })
                 except Exception as e:
-                    # Fallback direct download
-                    try:
-                        ext = ".mp3" if formato == "audio" else ".mp4"
-                        dest_file = DOWNLOADS_DIR / f"cloud_import_{int(time.time())}{ext}"
-                        urllib.request.urlretrieve(url, str(dest_file))
-                        self._send_json({
-                            "status": "success",
-                            "filename": dest_file.name,
-                            "url": f"/stream?file={urllib.parse.quote(str(dest_file))}",
-                            "path": str(dest_file)
-                        })
-                    except Exception as e2:
-                        self._send_json({"status": "error", "message": f"Erro no download: {str(e2)}"})
+                    # Sem fallback: baixar a URL crua aqui salvava HTML como
+                    # .mp4 "com sucesso" e permitia SSRF (file://, IP interno).
+                    self._send_json({"status": "error", "message": f"Erro no download: {str(e)[:300]}"})
                 return
 
             # Neural Text-to-Speech (edge-tts pt-BR)
@@ -451,7 +696,9 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                         p_s = f"+{p_s}"
                     pitch_str = p_s
 
-                voice_tag = selected_voice.replace("pt-BR-", "").replace("pt-PT-", "").replace("Multilingual", "").replace("Neural", "").lower()
+                # voice_tag vai para o nome do arquivo: sanitizar para não
+                # permitir traversal (ex.: voice="pt-../../../tmp/evil").
+                voice_tag = re.sub(r"[^a-zA-Z0-9_-]", "_", selected_voice.replace("pt-BR-", "").replace("pt-PT-", "").replace("Multilingual", "").replace("Neural", "").lower())
                 timestamp = int(time.time())
                 out_name = f"tts_{voice_tag}_{timestamp}_{uuid.uuid4().hex[:6]}.mp3"
                 out_file = DOWNLOADS_DIR / out_name
@@ -548,19 +795,8 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                 elif "/stream?file=" in clean_media_path:
                     clean_media_path = urllib.parse.unquote(clean_media_path.split("file=", 1)[1])
 
-                resolved_path = Path(clean_media_path)
-                if not resolved_path.exists():
-                    for d in [DOWNLOADS_DIR, UPLOAD_DIR, OUTPUT_DIR]:
-                        candidate = d / clean_media_path
-                        if candidate.exists():
-                            resolved_path = candidate
-                            break
-                        candidate_name = d / Path(clean_media_path).name
-                        if candidate_name.exists():
-                            resolved_path = candidate_name
-                            break
-
-                if not resolved_path.exists() or not resolved_path.is_file():
+                resolved_path = _resolve_media_path(clean_media_path)
+                if resolved_path is None or not resolved_path.exists() or not resolved_path.is_file():
                     self._send_json({"status": "error", "message": f"Arquivo de mídia não encontrado: {media_path}"}, 400)
                     return
 
@@ -608,9 +844,11 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
             # Subtitle Generation (Whisper INT8) - Supports /api/generate-subtitles and /api/auto-captions
             elif parsed.path in ["/api/generate-subtitles", "/api/auto-captions"]:
                 video_path = body.get("video_path")
-                if not video_path or not os.path.exists(video_path):
+                resolved_video = _resolve_media_path(video_path) if video_path else None
+                if not resolved_video or not resolved_video.exists():
                     self._send_json({"status": "error", "message": "Arquivo de vídeo não encontrado"})
                     return
+                video_path = str(resolved_video)
                 srt_out = str(OUTPUT_DIR / f"sub_{Path(video_path).stem}.srt")
                 ass_out = str(OUTPUT_DIR / f"sub_{Path(video_path).stem}.ass")
                 lang = body.get("language", "pt")
@@ -648,13 +886,22 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                 # Se video_path não foi informado diretamente, buscar no primeiro clipe da timeline
                 if not video_path and timeline_clips:
                     for c in timeline_clips:
-                        if c.get("path") and os.path.exists(c.get("path")):
-                            video_path = c.get("path")
+                        resolved_clip = _resolve_media_path(c.get("path")) if c.get("path") else None
+                        if resolved_clip:
+                            video_path = str(resolved_clip)
                             break
 
-                if not video_path or not os.path.exists(video_path):
+                resolved_video = _resolve_media_path(video_path) if video_path else None
+                if not resolved_video or not resolved_video.exists():
                     self._send_json({"status": "error", "message": "Nenhum arquivo de vídeo carregado para exportação"}, 400)
                     return
+                video_path = str(resolved_video)
+                if ass_path:
+                    resolved_ass = _resolve_media_path(ass_path)
+                    ass_path = str(resolved_ass) if resolved_ass and resolved_ass.exists() else None
+                if extra_audio_path:
+                    resolved_extra = _resolve_media_path(extra_audio_path)
+                    extra_audio_path = str(resolved_extra) if resolved_extra and resolved_extra.exists() else ""
 
                 # Normalizar dimensões conforme proporção
                 scale_filter = "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black"
@@ -725,10 +972,16 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
 
             # Save Project
             elif parsed.path == "/api/save-project":
+                if body.get("id") and not _validate_project_id(body.get("id")):
+                    self._send_json({"status": "error", "message": "ID de projeto inválido (só letras, números, _ e -)"}, 400)
+                    return
                 pid = body.get("id") or f"proj_{int(time.time())}"
                 body["id"] = pid
                 body["updated_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
                 target_file = PROJECTS_DIR / f"{pid}.json"
+                if target_file.is_symlink():
+                    self._send_json({"status": "error", "message": "Projeto inválido"}, 400)
+                    return
                 with open(target_file, "w", encoding="utf-8") as pf:
                     json.dump(body, pf, ensure_ascii=False, indent=2)
                 self._send_json({"status": "success", "id": pid, "name": body.get("name")})
@@ -736,8 +989,14 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
 
             # Load Project
             elif parsed.path == "/api/load-project":
-                pid = body.get("id")
+                pid = _validate_project_id(body.get("id"))
+                if not pid:
+                    self._send_json({"status": "error", "message": "ID de projeto inválido"}, 400)
+                    return
                 target_file = PROJECTS_DIR / f"{pid}.json"
+                if target_file.is_symlink():
+                    self._send_json({"status": "error", "message": "Projeto inválido"}, 400)
+                    return
                 if target_file.exists():
                     with open(target_file, "r", encoding="utf-8") as pf:
                         pdata = json.load(pf)
@@ -748,8 +1007,14 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
 
             # Delete Project
             elif parsed.path == "/api/delete-project":
-                pid = body.get("id")
+                pid = _validate_project_id(body.get("id"))
+                if not pid:
+                    self._send_json({"status": "error", "message": "ID de projeto inválido"}, 400)
+                    return
                 target_file = PROJECTS_DIR / f"{pid}.json"
+                if target_file.is_symlink():
+                    self._send_json({"status": "error", "message": "Projeto inválido"}, 400)
+                    return
                 if target_file.exists():
                     try:
                         os.remove(target_file)
@@ -773,13 +1038,11 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                     for p in paths:
                         if not p:
                             continue
-                        p_obj = Path(p)
-                        if not p_obj.exists():
-                            for fld in [DOWNLOADS_DIR, UPLOAD_DIR, OUTPUT_DIR]:
-                                candidate = fld / p_obj.name
-                                if candidate.exists():
-                                    p_obj = candidate
-                                    break
+                        # Só apaga arquivos dentro dos diretórios de mídia.
+                        p_obj = _resolve_media_path(p)
+                        if p_obj is None:
+                            errors.append(f"{Path(str(p)).name}: fora dos diretórios de mídia permitidos")
+                            continue
                         if p_obj.exists() and p_obj.is_file():
                             try:
                                 p_obj.unlink()
@@ -866,7 +1129,25 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     self._send_json({"status": "error", "message": str(err)})
                 return
 
+            # Rota /api/* desconhecida: 404 JSON imediato. Antes, o código caía
+            # no bloco multipart e tentava reler o corpo já consumido — a
+            # requisição travava para sempre.
+            self._send_json({"status": "error", "message": f"Endpoint não encontrado: {parsed.path}"}, 404)
+            return
+
         # B. Multipart Form POST Requests (Media Lab: PDF Pro, Downloader, Foto & Direct Uploads)
+        if "multipart/form-data" not in content_type:
+            self._send_json({"status": "error", "message": f"Endpoint não encontrado: {parsed.path}"}, 404)
+            return
+        # O bloco multipart despacha acao (download_url, pdf, foto...) para
+        # QUALQUER caminho — sem este guarda, um POST multipart para
+        # /rota-qualquer executava ações mutantes sem passar pelo token.
+        if parsed.path not in ("/", "/api/upload"):
+            self._send_json({"status": "error", "message": f"Endpoint não encontrado: {parsed.path}"}, 404)
+            return
+        if content_length > MAX_UPLOAD_BYTES:
+            self._send_json({"status": "error", "message": f"Upload excede o limite de {MAX_UPLOAD_BYTES // (1024 * 1024)} MB"}, 413)
+            return
         body = self.rfile.read(content_length)
         raw_b = content_type.split("boundary=")[-1].strip().strip('"').strip("'") if "boundary=" in content_type else ""
         boundary = raw_b.encode("utf-8") if raw_b else b""
@@ -895,7 +1176,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 safe_name = re.sub(r'[^a-zA-Z0-9_.-]', '_', upload_filename)
                 if not safe_name:
                     safe_name = f"upload_{int(time.time())}.mp4"
+                ext = Path(safe_name).suffix.lower()
+                if ext not in ALLOWED_UPLOAD_EXTS:
+                    self._send_json({"status": "error", "message": f"Extensão não permitida: {ext or '(sem extensão)'}"}, 400)
+                    return
+                # Sem overwrite silencioso: renomeia se o nome já existir.
                 target_file = DOWNLOADS_DIR / safe_name
+                if target_file.exists():
+                    stem, suffix = Path(safe_name).stem, Path(safe_name).suffix
+                    target_file = DOWNLOADS_DIR / f"{stem}_{uuid.uuid4().hex[:6]}{suffix}"
+                    safe_name = target_file.name
                 with open(target_file, "wb") as f:
                     f.write(uploaded_bytes)
                 notify_android_media_scanner(target_file)
@@ -940,8 +1230,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if acao == "download_url":
             if not url_midia:
                 res["status"] = "Cole uma URL válida."
+            elif not (_url_ok_err := _validate_download_url(url_midia))[0]:
+                res["status"] = _url_ok_err[1]
             else:
-                cmd = ["yt-dlp", "--no-warnings", "--no-check-certificates", "--concurrent-fragments", "4", "-P", str(DOWNLOADS_DIR)]
+                cmd = ["yt-dlp", "--no-warnings", "--no-playlist", "--socket-timeout", "15", "--retries", "3", "--concurrent-fragments", "4", "-P", str(DOWNLOADS_DIR)]
                 if formato_midia == "audio":
                     cmd += ["-x", "--audio-format", "mp3", url_midia]
                 else:
@@ -1114,13 +1406,19 @@ def get_default_port() -> int:
     return 8080
 
 
-def run_server(port=None):
+def run_server(port=None, host=None):
     if port is None:
         port = get_default_port()
-    server = ThreadingHTTPServer(("0.0.0.0", port), UnifiedMediaStudioHandler)
+    if host is None:
+        host = MONTANHA_HOST
+    server = ThreadingHTTPServer((host, port), UnifiedMediaStudioHandler)
     print(f"\n=======================================================")
     print(f"[*] MONTANHA MEDIA UNIFICADO ATIVO!")
-    print(f"[*] Local: http://localhost:{port}")
+    print(f"[*] Escutando em: http://{host}:{port} (padrão: só localhost; LAN só com MONTANHA_HOST=0.0.0.0)")
+    if MONTANHA_TOKEN_EXPLICIT:
+        print("[*] Token de API exigido em rotas mutantes (MONTANHA_TOKEN definido).")
+    else:
+        print(f"[*] Token local efêmero (header X-MONTANHA-TOKEN, exigido fora do localhost): {AUTH_TOKEN}")
     print(f"📁 Pasta de Mídia: {DOWNLOADS_DIR}")
     print(f"=======================================================\n")
     try:
