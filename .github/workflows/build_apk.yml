@@ -51,23 +51,59 @@ jobs:
           git push -f origin build-logs
 
       - name: Sign & Prepare Release APKs
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          echo "==> Validando GitHub Secrets de assinatura..."
+          missing=()
+          [ -z "${ANDROID_KEYSTORE_BASE64:-}" ] && missing+=("ANDROID_KEYSTORE_BASE64")
+          [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ] && missing+=("ANDROID_KEYSTORE_PASSWORD")
+          [ -z "${ANDROID_KEY_ALIAS:-}" ] && missing+=("ANDROID_KEY_ALIAS")
+          [ -z "${ANDROID_KEY_PASSWORD:-}" ] && missing+=("ANDROID_KEY_PASSWORD")
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Secrets obrigatorios ausentes para assinar o APK: ${missing[*]}. Configure-os em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+          trap 'rm -f release.keystore' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > release.keystore
+          if [ ! -s release.keystore ]; then
+            echo "::error::Falha ao decodificar ANDROID_KEYSTORE_BASE64 para release.keystore."
+            exit 1
+          fi
+
           echo "==> Assinando APKs com apksigner do runner..."
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           export PATH="$BUILD_TOOLS_DIR:$PATH"
 
-          keytool -genkeypair -v -keystore release.keystore -alias montanhakey -keypass montanha123 -storepass montanha123 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=MontanhaMediaLab,O=Montanha,C=BR"
-
           mkdir -p release_apks
+          signed_count=0
           for apk in app/build/outputs/apk/release/*.apk; do
             [ -f "$apk" ] || continue
             raw_base=$(basename "$apk" .apk)
             clean_name=$(echo "$raw_base" | sed 's/app-//g' | sed 's/-release-unsigned//g' | sed 's/-unsigned//g' | sed 's/-release//g')
             outname="MontanhaMediaLab-${clean_name}.apk"
             echo "Assinando $apk -> release_apks/$outname..."
-            apksigner sign --ks release.keystore --ks-pass pass:montanha123 --out "release_apks/$outname" "$apk"
+            apksigner sign \
+              --ks release.keystore \
+              --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+              --key-pass env:ANDROID_KEY_PASSWORD \
+              --out "release_apks/$outname" \
+              "$apk"
+            apksigner verify --verbose "release_apks/$outname"
+            signed_count=$((signed_count + 1))
           done
+
+          if [ "$signed_count" -eq 0 ]; then
+            echo "::error::Nenhum APK encontrado em app/build/outputs/apk/release/ para assinar."
+            exit 1
+          fi
 
           ls -lh release_apks/
 
