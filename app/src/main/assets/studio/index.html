@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Montanha Media</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -17,235 +17,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Montanha Media">
-    <meta name="theme-color" content="#121316">
+    <meta name="theme-color" content="#000000">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;600;700;900&family=Montserrat:wght@700;900&family=Outfit:wght@700;900&family=Bangers&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-
-        /* ==========================================================================
-           MONTANHA MEDIA - APPLE BENTO ULTRA-CRISP DESIGN SYSTEM
-           ========================================================================== */
-        :root {
-            --bg-base: #000000;
-            --bg-panel: #1C1C1E;
-            --bg-elevated: #2C2C2E;
-            --bg-hover: #3A3A3C;
-            --border: #2C2C2E;
-            --border-subtle: #242426;
-            --border-hover: #3A3A3C;
-            --border-accent: rgba(10, 132, 255, 0.5);
-
-            --text-primary: #FFFFFF;
-            --text-secondary: #8E8E93;
-            --text-muted: #636366;
-
-            --accent: #0A84FF;
-            --accent-hover: #0071E3;
-            --accent-glow: rgba(10, 132, 255, 0.25);
-            --danger: #FF453A;
-            --success: #30D158;
-            --warning: #FFD60A;
-            --amber: #FF9F0A;
-            --purple: #BF5AF2;
-
-            --radius-sm: 8px;
-            --radius-md: 14px;
-            --radius-lg: 20px;
-            --transition: 150ms ease-out;
-        }
-
-        /* Solid Dark Background & High Contrast Typography */
-        body {
-            background-color: #000000 !important;
-            color: #FFFFFF !important;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .app-tab-panel {
-            background-color: #000000 !important;
-            color: #FFFFFF !important;
-        }
-
-        /* Apple Bento Cards */
-        .bento-card, .apple-card,
-        .app-tab-panel .bg-\[var\(--bg-panel\)\],
-        .app-tab-panel .p-5.rounded-\[var\(--radius-lg\)\],
-        .app-tab-panel .p-6.rounded-2xl {
-            background-color: #1C1C1E !important;
-            border: 1px solid #2C2C2E !important;
-            border-radius: 20px !important;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
-        }
-
-        /* Headings & Text */
-        .app-tab-panel h2, .app-tab-panel h3, .app-tab-panel .text-lg.font-bold {
-            color: #FFFFFF !important;
-            font-weight: 700 !important;
-            letter-spacing: -0.01em !important;
-        }
-
-        .app-tab-panel p, .app-tab-panel .text-xs.text-\[var\(--text-secondary\)\] {
-            color: #8E8E93 !important;
-            font-size: 13px !important;
-            line-height: 1.45 !important;
-        }
-
-        /* Input Labels */
-        .label-caps, .app-tab-panel label {
-            color: #8E8E93 !important;
-            font-size: 11px !important;
-            font-weight: 600 !important;
-            text-transform: uppercase !important;
-            letter-spacing: 0.5px !important;
-        }
-
-        /* Crisp Inputs, Textareas and Selects */
-        .app-tab-panel input[type="text"],
-        .app-tab-panel input[type="number"],
-        .app-tab-panel textarea,
-        .app-tab-panel select {
-            background-color: #0E0F12 !important;
-            border: 1px solid #3A3A3C !important;
-            color: #FFFFFF !important;
-            border-radius: 12px !important;
-            padding: 12px 14px !important;
-            font-size: 13px !important;
-            transition: border-color var(--transition);
-        }
-
-        .app-tab-panel input:focus,
-        .app-tab-panel textarea:focus,
-        .app-tab-panel select:focus {
-            border-color: #0A84FF !important;
-            outline: none !important;
-        }
-
-        /* Dropzones */
-        .dropzone-box,
-        .app-tab-panel .border-2.border-dashed {
-            background-color: #141518 !important;
-            border: 2px dashed #3A3A3C !important;
-            border-radius: 18px !important;
-            transition: all var(--transition) !important;
-        }
-        .app-tab-panel .border-2.border-dashed:hover {
-            border-color: #0A84FF !important;
-            background-color: #191B20 !important;
-        }
-
-        /* Back to Home Button */
-        .btn-back-home {
-            background-color: rgba(255, 255, 255, 0.1) !important;
-            border: 1px solid rgba(255, 255, 255, 0.15) !important;
-            color: #FFFFFF !important;
-            font-weight: 600 !important;
-            border-radius: 12px !important;
-            padding: 8px 14px !important;
-            font-size: 12px !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            gap: 6px !important;
-            transition: all 120ms ease-out !important;
-        }
-        .btn-back-home:active {
-            transform: scale(0.96) !important;
-            background-color: rgba(255, 255, 255, 0.18) !important;
-        }
-
-        /* Component Specific Overrides matching DaVinci/Premiere visual hierarchy */
-        .header-bar {
-            height: 48px;
-            background: var(--bg-panel);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .panel-container {
-            background: var(--bg-panel);
-            border-color: var(--border);
-        }
-
-        .canvas-bg {
-            background: var(--bg-base);
-        }
-
-        .segmented-indicator {
-            transition: all var(--transition);
-        }
-
-        .floating-blur {
-            background: rgba(21, 23, 28, 0.88);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border);
-            border-radius: 9999px;
-            box-shadow: var(--shadow-floating);
-        }
-
-        /* Hover reveal for floating canvas controls */
-        #playerViewportControls {
-            opacity: 0.85;
-            transition: opacity var(--transition);
-        }
-        #canvasContainer:hover #playerViewportControls {
-            opacity: 1;
-        }
-
-        /* Keyboard Focus Rings */
-        button:focus-visible, input:focus-visible, select:focus-visible {
-            outline: 2px solid var(--accent);
-            outline-offset: 1px;
-        }
-
-        /* Track Colors */
-        .track-video-bg { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.3); }
-        .track-audio-bg { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.3); }
-        .track-subs-bg { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3); }
-        .track-music-bg { background: rgba(236, 72, 153, 0.12); border-color: rgba(236, 72, 153, 0.3); }
-
-        /* Strict Environment Isolation: Mobile App vs PC Desktop Browser */
-        body.mode-mobile #desktopLayout { display: none !important; }
-        body.mode-mobile #mobileLayout { display: flex !important; width: 100vw !important; height: 100% !important; height: 100dvh !important; }
-        body.mode-mobile header.header-bar { display: none !important; }
-
-        body.mode-desktop #desktopLayout { display: flex !important; }
-        body.mode-desktop #mobileLayout { display: none !important; }
-        body.mode-desktop header.header-bar { display: flex !important; }
-
-        /* Real Mobile Devices (< 768px) */
-        @media (max-width: 768px) {
-            #desktopLayout { display: none !important; }
-            #mobileLayout { display: flex !important; width: 100vw !important; height: 100% !important; height: 100dvh !important; }
-            header.header-bar { display: none !important; }
-            .mobile-device-frame {
-                max-width: 100% !important;
-                width: 100vw !important;
-                height: 100% !important;
-                height: 100dvh !important;
-                border-radius: 0px !important;
-                box-shadow: none !important;
-                border: none !important;
-                background: var(--bg-base) !important;
-            }
-            .simulated-phone-notch {
-                display: none !important;
-            }
-        }
-
-        /* Desktop Browsers (>= 769px) - Zero Mobile Frame Simulation */
-        @media (min-width: 769px) {
-            #mobileLayout { display: none !important; }
-            .mobile-device-frame { display: none !important; }
-            .mobile-pc-back-btn { display: none !important; }
-        }
-
-        .app-tab-panel.hidden { display: none !important; }
-        body.mode-mobile header.header-bar { display: none !important; }
-        body.mode-mobile.in-video-mobile header.header-bar { display: none !important; }
-</style>
+    
 
     <style>
         @keyframes inshotSlowZoom {
@@ -274,11 +53,11 @@
 
     <!-- 1) TOP GLOBAL HEADER (48px DaVinci / Premiere Bar) -->
         <!-- 1) TOP GLOBAL HEADER (ArtCraft Style Design System) -->
-    <header class="header-bar px-3 md:px-5 flex items-center justify-between shrink-0 select-none z-30 bg-[#121317] border-b border-[var(--border)]">
+    <header class="header-bar px-3 md:px-5 flex items-center justify-between shrink-0 select-none z-30 bg-[#1C1C1E] border-b border-[var(--border)]">
         
         <!-- Left: Tool Icons Pill + Mega Menu Dropdown (ArtCraft Standard) -->
         <div class="flex items-center space-x-3">
-            <div class="flex items-center bg-[#181A20] border border-[#2B2F3A] rounded-xl p-1 space-x-1" id="mainSuiteTabs">
+            <div class="flex items-center bg-[#1C1C1E] border border-[#3A3A3C] rounded-xl p-1 space-x-1" id="mainSuiteTabs">
                 <button onclick="switchAppTab('home')" id="tabNav_home" class="tool-pill-btn active" title="Tela Inicial (Apple Bento)">
                     <i class="fa-solid fa-house text-xs"></i>
                 </button>
@@ -307,8 +86,8 @@
 
             <!-- Project Selector & Actions -->
             <div class="flex items-center space-x-1.5 text-xs">
-                <button onclick="openProjectsModal()" id="btnOpenProjectsModal" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[#181A20] border border-[var(--border)] hover:border-cyan-400 text-xs text-white transition active:scale-95" title="Gerenciar Projetos Salvos">
-                    <i class="fa-solid fa-folder-tree text-cyan-400 text-[11px]"></i>
+                <button onclick="openProjectsModal()" id="btnOpenProjectsModal" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] text-xs text-white transition active:scale-95" title="Gerenciar Projetos Salvos">
+                    <i class="fa-solid fa-folder-tree text-[#C9A227] text-[11px]"></i>
                     <span id="currentVideoTitle" class="font-semibold truncate max-w-[120px] sm:max-w-[170px]">Projeto Sem Nome</span>
                     <i class="fa-solid fa-chevron-down text-[8px] text-[var(--text-muted)]"></i>
                 </button>
@@ -323,7 +102,7 @@
 
         <!-- Center: ArtCraft Style Clean Logo -->
         <div class="flex items-center space-x-2 cursor-pointer" onclick="goBackToHome()" title="Ir para a Tela Inicial">
-            <div class="w-6 h-6 rounded-md bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-white text-xs font-extrabold shadow-sm">
+            <div class="w-6 h-6 rounded-md bg-gradient-to-tr from-[#C9A227] to-[#0F5C3F] flex items-center justify-center text-white text-xs font-extrabold shadow-sm">
                 ⛰️
             </div>
             <div class="flex items-baseline space-x-1">
@@ -336,22 +115,22 @@
         <div class="flex items-center space-x-2">
 
             <!-- 100% Local Badge (Informação limpa sem poluição de Redmi) -->
-            <div class="hidden lg:flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-[#181A20] border border-[var(--border)] text-[11px] text-[var(--text-secondary)]">
+            <div class="hidden lg:flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-[#1C1C1E] border border-[var(--border)] text-[11px] text-[var(--text-secondary)]">
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 <span class="font-medium text-emerald-300">100% Local</span>
             </div>
 
             <!-- UNIFIED UPLOAD BUTTON (Substitui os botões separados de Nuvem, Câmera e Importar PC) -->
             <div class="relative">
-                <button onclick="toggleUploadDropdown(event)" id="btnUploadDropdown" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#181A20] border border-[var(--border)] hover:border-cyan-400 text-xs font-semibold text-white transition active:scale-95" title="Opções de Importação e Upload">
-                    <i class="fa-solid fa-arrow-up-from-bracket text-cyan-400 text-xs"></i>
+                <button onclick="toggleUploadDropdown(event)" id="btnUploadDropdown" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] text-xs font-semibold text-white transition active:scale-95" title="Opções de Importação e Upload">
+                    <i class="fa-solid fa-arrow-up-from-bracket text-[#C9A227] text-xs"></i>
                     <span>Upload</span>
                     <i class="fa-solid fa-chevron-down text-[9px] text-[var(--text-muted)] ml-0.5"></i>
                 </button>
 
                 <!-- Dropdown de Upload -->
-                <div id="uploadDropdownMenu" class="hidden absolute right-0 mt-2 w-64 bg-[#181A20] border border-[#2B2F3A] rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
-                    <div onclick="document.getElementById('fileInput').click(); toggleUploadDropdown();" class="flex items-center space-x-3 p-2.5 rounded-lg hover:bg-[#252934] cursor-pointer transition">
+                <div id="uploadDropdownMenu" class="hidden absolute right-0 mt-2 w-64 bg-[#1C1C1E] border border-[#3A3A3C] rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
+                    <div onclick="document.getElementById('fileInput').click(); toggleUploadDropdown();" class="flex items-center space-x-3 p-2.5 rounded-lg hover:bg-[#2C2C2E] cursor-pointer transition">
                         <div class="w-8 h-8 rounded-lg bg-teal-500/10 border border-teal-500/20 text-teal-400 flex items-center justify-center text-sm shrink-0">
                             <i class="fa-solid fa-folder-open"></i>
                         </div>
@@ -360,8 +139,8 @@
                             <div class="text-[10px] text-[var(--text-muted)]">Vídeos (MP4, MOV), Áudios e Imagens</div>
                         </div>
                     </div>
-                    <div onclick="pullLatestRedmiVideo(); toggleUploadDropdown();" class="flex items-center space-x-3 p-2.5 rounded-lg hover:bg-[#252934] cursor-pointer transition">
-                        <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center text-sm shrink-0">
+                    <div onclick="pullLatestRedmiVideo(); toggleUploadDropdown();" class="flex items-center space-x-3 p-2.5 rounded-lg hover:bg-[#2C2C2E] cursor-pointer transition">
+                        <div class="w-8 h-8 rounded-lg bg-[#0F5C3F]/10 border border-[#C9A227]/20 text-[#C9A227] flex items-center justify-center text-sm shrink-0">
                             <i class="fa-solid fa-mobile-screen"></i>
                         </div>
                         <div>
@@ -369,8 +148,8 @@
                             <div class="text-[10px] text-[var(--text-muted)]">Puxar gravação USB (Redmi 12)</div>
                         </div>
                     </div>
-                    <div onclick="openCloudImportModal(); toggleUploadDropdown();" class="flex items-center space-x-3 p-2.5 rounded-lg hover:bg-[#252934] cursor-pointer transition">
-                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center text-sm shrink-0">
+                    <div onclick="openCloudImportModal(); toggleUploadDropdown();" class="flex items-center space-x-3 p-2.5 rounded-lg hover:bg-[#2C2C2E] cursor-pointer transition">
+                        <div class="w-8 h-8 rounded-lg bg-[#0F5C3F]/10 border border-[#C9A227]/20 text-[#C9A227] flex items-center justify-center text-sm shrink-0">
                             <i class="fa-solid fa-cloud-arrow-down"></i>
                         </div>
                         <div>
@@ -385,15 +164,15 @@
             <input type="file" id="fileInput" multiple accept="video/*,audio/*,image/*" class="hidden" onchange="handleFileSelect(event)">
 
             <!-- SETTINGS BUTTON (Abre modal de configurações estilo ArtCraft) -->
-            <button onclick="openSettingsModal()" class="w-8 h-8 rounded-lg bg-[#181A20] border border-[var(--border)] hover:border-cyan-400 flex items-center justify-center text-[var(--text-secondary)] hover:text-white transition active:scale-95" title="Configurações do Sistema">
+            <button onclick="openSettingsModal()" class="w-8 h-8 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] flex items-center justify-center text-[var(--text-secondary)] hover:text-white transition active:scale-95" title="Configurações do Sistema">
                 <i class="fa-solid fa-gear text-xs"></i>
             </button>
 
             <!-- MY LIBRARY BUTTON (Abre modal Minha Biblioteca estilo ArtCraft) -->
-            <button onclick="openLibraryModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#181A20] border border-[var(--border)] hover:border-cyan-400 text-xs font-semibold text-white transition active:scale-95" title="Minha Biblioteca de Arquivos">
-                <i class="fa-solid fa-layer-group text-blue-400 text-xs"></i>
+            <button onclick="openLibraryModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] text-xs font-semibold text-white transition active:scale-95" title="Minha Biblioteca de Arquivos">
+                <i class="fa-solid fa-layer-group text-[#C9A227] text-xs"></i>
                 <span class="hidden sm:inline">Minha Biblioteca</span>
-                <span id="headerLibraryBadge" class="px-1.5 py-0.2 rounded-full bg-blue-500/20 text-blue-300 text-[10px] font-mono">0</span>
+                <span id="headerLibraryBadge" class="px-1.5 py-0.2 rounded-full bg-[#0F5C3F]/20 text-[#D4AF37] text-[10px] font-mono">0</span>
             </button>
 
             <!-- Export Button -->
@@ -420,7 +199,7 @@
                     <div>
                         <div class="flex items-center space-x-2.5">
                             <span class="text-2xl font-bold tracking-tight text-white flex items-center space-x-2">
-                                <i class="fa-solid fa-mountain text-[#0A84FF] text-xl"></i>
+                                <i class="fa-solid fa-mountain text-[#C9A227] text-xl"></i>
                                 <span>Montanha Media</span>
                             </span>
                             <span class="text-[10px] font-semibold tracking-widest uppercase px-2 py-0.5 rounded-full bg-[#1C1C1E] text-[#8E8E93] border border-[#2C2C2E]">Studio Pro</span>
@@ -437,8 +216,8 @@
                 <!-- Bento Hero: Novo Projeto & Abrir Projeto (Square / Bento cards) -->
                 <div class="grid grid-cols-2 gap-3 sm:gap-4">
                     <!-- Novo Projeto -->
-                    <button onclick="handleNovoProjetoClick()" class="group flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-[#1C1C1E] border border-[#2C2C2E] hover:border-[#0A84FF]/60 hover:bg-[#242426] active:scale-[0.98] transition-all duration-200 shadow-lg text-left aspect-square sm:aspect-auto sm:min-h-[140px]">
-                        <div class="w-10 sm:w-11 h-10 sm:h-11 rounded-xl bg-[#0A84FF]/15 border border-[#0A84FF]/25 flex items-center justify-center text-[#0A84FF] group-hover:scale-105 transition-transform duration-200">
+                    <button onclick="handleNovoProjetoClick()" class="group flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-[#1C1C1E] border border-[#2C2C2E] hover:border-[#C9A227]/60 hover:bg-[#242426] active:scale-[0.98] transition-all duration-200 shadow-lg text-left aspect-square sm:aspect-auto sm:min-h-[140px]">
+                        <div class="w-10 sm:w-11 h-10 sm:h-11 rounded-xl bg-[#C9A227]/15 border border-[#C9A227]/25 flex items-center justify-center text-[#C9A227] group-hover:scale-105 transition-transform duration-200">
                             <i class="fa-solid fa-plus text-base font-bold"></i>
                         </div>
                         <div>
@@ -469,7 +248,7 @@
                 <div class="space-y-3 pt-1">
                     <div class="flex items-center justify-between">
                         <h3 class="text-xs font-semibold text-[#8E8E93] uppercase tracking-wider">Inteligência Editorial & Mídia</h3>
-                        <span class="text-[10px] font-medium text-[#0A84FF]">Ferramentas Rápidas</span>
+                        <span class="text-[10px] font-medium text-[#C9A227]">Ferramentas Rápidas</span>
                     </div>
 
                     <!-- Grid 6 Square Bento Cards (Pure Apple dark squircle) -->
@@ -590,7 +369,7 @@
                     </div>
                 </div>
 
-                <div class="text-center text-[10px] text-[#636366] pt-2 pb-6">
+                <div class="text-center text-[10px] text-[#8E8E93] pt-2 pb-6">
                     Montanha Media • 100% Local, Privado e Sem Assinatura
                 </div>
 
@@ -603,10 +382,10 @@
             <!-- ============================================================== -->
             <!-- VIEW 1: DESKTOP STUDIO (3-PANEL PROFESSIONAL ARCHITECTURE)    -->
             <!-- ============================================================== -->
-                        <div id="desktopLayout" class="flex-1 flex w-full h-full overflow-hidden bg-[#0d0e12]">
+                        <div id="desktopLayout" class="flex-1 flex w-full h-full overflow-hidden bg-[#000000]">
 
                 <!-- 1. CLIPCHAMP LEFT SLIM DOCK (56PX) -->
-                <nav id="clipchampVerticalDock" class="w-14 bg-[#121317] border-r border-[var(--border)] flex flex-col items-center py-2 space-y-2 z-30 shrink-0">
+                <nav id="clipchampVerticalDock" class="w-14 bg-[#1C1C1E] border-r border-[var(--border)] flex flex-col items-center py-2 space-y-2 z-30 shrink-0">
                         <button onclick="selectClipchampTool('media')" id="dockBtn_media" class="dock-tool-btn active" title="Minha MÃ­dia">
                             <i class="fa-solid fa-folder-open text-base"></i>
                             <span class="text-[9px] mt-1 font-medium">MÃ­dia</span>
@@ -628,9 +407,9 @@
                 <!-- 2. CLIPCHAMP EXPANDABLE DRAWER (340PX) -->
                 <div id="clipchampDrawer" class="w-[340px] bg-[var(--bg-panel)] border-r border-[var(--border)] flex flex-col shrink-0 overflow-hidden transition-all duration-200">
                         <!-- Drawer Header -->
-                        <div class="h-10 px-3 border-b border-[var(--border)] flex items-center justify-between bg-[#15171C] shrink-0">
+                        <div class="h-10 px-3 border-b border-[var(--border)] flex items-center justify-between bg-[#1C1C1E] shrink-0">
                             <div class="flex items-center space-x-2">
-                                <span id="drawerIcon" class="text-cyan-400 text-xs"><i class="fa-solid fa-folder-open"></i></span>
+                                <span id="drawerIcon" class="text-[#C9A227] text-xs"><i class="fa-solid fa-folder-open"></i></span>
                                 <span id="drawerTitle" class="text-xs font-semibold text-[var(--text-primary)]">Minha MÃ­dia</span>
                             </div>
                             <div class="flex items-center space-x-1">
@@ -676,7 +455,7 @@
 
                             <div class="pt-2 border-t border-[var(--border)] space-y-2">
                                 <button onclick="document.getElementById('fileInput').click()" class="w-full bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--border)] p-2.5 rounded-[var(--radius-sm)] text-left flex items-center space-x-3 transition">
-                                    <i class="fa-solid fa-folder-open text-cyan-400 text-sm"></i>
+                                    <i class="fa-solid fa-folder-open text-[#C9A227] text-sm"></i>
                                     <div>
                                         <div class="font-medium text-[var(--text-primary)] text-xs">Abrir Arquivo do Computador</div>
                                         <div class="text-[10px] text-[var(--text-muted)]">Navegue pelas pastas do PC</div>
@@ -690,7 +469,7 @@
                                     </div>
                                 </button>
                                 <button onclick="captureCurrentFrame()" class="w-full bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--border)] p-2.5 rounded-[var(--radius-sm)] text-left flex items-center space-x-3 transition">
-                                    <i class="fa-solid fa-camera text-blue-400 text-sm"></i>
+                                    <i class="fa-solid fa-camera text-[#C9A227] text-sm"></i>
                                     <div>
                                         <div class="font-medium text-[var(--text-primary)] text-xs">Captura de Quadro (Freeze)</div>
                                         <div class="text-[10px] text-[var(--text-muted)]">Salva PNG em resoluÃ§Ã£o nativa</div>
@@ -703,7 +482,7 @@
                         <div id="panel_tts" class="hidden space-y-4">
                             <!-- Card Info -->
                             <div class="bg-[var(--bg-elevated)] p-3.5 rounded-[var(--radius-md)] border border-[var(--border)] space-y-2">
-                                <div class="flex items-center space-x-2 text-cyan-400 font-semibold text-xs">
+                                <div class="flex items-center space-x-2 text-[#C9A227] font-semibold text-xs">
                                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                                     <span>Texto em Fala Neural (TTS)</span>
                                 </div>
@@ -718,12 +497,12 @@
                                     <label class="label-caps">Texto da NarraÃ§Ã£o:</label>
                                     <span id="ttsCharCount" class="text-[10px] text-[var(--text-muted)] font-mono">0 / 1000</span>
                                 </div>
-                                <textarea id="ttsTextInput" rows="4" maxlength="1000" oninput="updateTtsCharCount(this)" placeholder="Digite ou cole aqui o texto que a voz neural brasileira deve narrar..." class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] p-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-cyan-400 focus:outline-none resize-none"></textarea>
+                                <textarea id="ttsTextInput" rows="4" maxlength="1000" oninput="updateTtsCharCount(this)" placeholder="Digite ou cole aqui o texto que a voz neural brasileira deve narrar..." class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] p-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[#C9A227] resize-none"></textarea>
                                 
                                 <!-- Quick Sample Presets -->
                                 <div class="flex items-center space-x-1.5 pt-1">
                                     <span class="text-[9px] text-[var(--text-muted)]">Exemplos:</span>
-                                    <button type="button" onclick="setTtsSampleText('intro')" class="px-2 py-0.5 rounded bg-[var(--bg-base)] hover:bg-[var(--bg-hover)] text-[10px] text-cyan-300 border border-cyan-500/20">ApresentaÃ§Ã£o</button>
+                                    <button type="button" onclick="setTtsSampleText('intro')" class="px-2 py-0.5 rounded bg-[var(--bg-base)] hover:bg-[var(--bg-hover)] text-[10px] text-[#D4AF37] border border-[#C9A227]/20">ApresentaÃ§Ã£o</button>
                                     <button type="button" onclick="setTtsSampleText('cta')" class="px-2 py-0.5 rounded bg-[var(--bg-base)] hover:bg-[var(--bg-hover)] text-[10px] text-purple-300 border border-purple-500/20">Chamada p/ AÃ§Ã£o</button>
                                     <button type="button" onclick="setTtsSampleText('tutorial')" class="px-2 py-0.5 rounded bg-[var(--bg-base)] hover:bg-[var(--bg-hover)] text-[10px] text-emerald-300 border border-emerald-500/20">Tutorial</button>
                                 </div>
@@ -733,9 +512,9 @@
                             <div class="space-y-1.5 bg-[var(--bg-elevated)] p-3 rounded-[var(--radius-md)] border border-[var(--border)]">
                                 <div class="flex items-center justify-between">
                                     <label class="label-caps">Voz Neural Brasileira:</label>
-                                    <span id="ttsVoiceBadge" class="text-[10px] text-cyan-400 font-mono">Feminina Natural</span>
+                                    <span id="ttsVoiceBadge" class="text-[10px] text-[#C9A227] font-mono">Feminina Natural</span>
                                 </div>
-                                <select id="ttsVoiceSelect" onchange="updateTtsVoiceBadge(this.value)" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-2.5 py-2 text-xs text-[var(--text-primary)] focus:border-cyan-400 focus:outline-none">
+                                <select id="ttsVoiceSelect" onchange="updateTtsVoiceBadge(this.value)" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-2.5 py-2 text-xs text-[var(--text-primary)] focus:border-[#C9A227]">
                                     <option value="pt-BR-FranciscaNeural" selected>pt-BR-FranciscaNeural (Feminina / Natural - PadrÃ£o)</option>
                                     <option value="pt-BR-AntonioNeural">pt-BR-AntonioNeural (Masculino / DinÃ¢mico)</option>
                                     <option value="pt-BR-ThalitaMultilingualNeural">pt-BR-ThalitaMultilingualNeural (MultilÃ­ngue / Suave)</option>
@@ -751,10 +530,10 @@
                                     </div>
                                     <input type="range" id="ttsRateSlider" min="-50" max="50" step="5" value="0" oninput="updateTtsRateDisplay(this.value)" class="w-full h-1.5 bg-[var(--bg-hover)] rounded-lg appearance-none cursor-pointer accent-[var(--accent)]">
                                     <div class="flex justify-between items-center text-[9px] text-[var(--text-muted)] font-mono mt-1">
-                                        <button type="button" onclick="setTtsRatePreset(-20)" class="hover:text-cyan-400">0.8x</button>
-                                        <button type="button" onclick="setTtsRatePreset(0)" class="text-cyan-400 font-bold">1.0x (Normal)</button>
-                                        <button type="button" onclick="setTtsRatePreset(20)" class="hover:text-cyan-400">1.2x</button>
-                                        <button type="button" onclick="setTtsRatePreset(50)" class="hover:text-cyan-400">1.5x</button>
+                                        <button type="button" onclick="setTtsRatePreset(-20)" class="hover:text-[#C9A227]">0.8x</button>
+                                        <button type="button" onclick="setTtsRatePreset(0)" class="text-[#C9A227] font-bold">1.0x (Normal)</button>
+                                        <button type="button" onclick="setTtsRatePreset(20)" class="hover:text-[#C9A227]">1.2x</button>
+                                        <button type="button" onclick="setTtsRatePreset(50)" class="hover:text-[#C9A227]">1.5x</button>
                                     </div>
                                 </div>
 
@@ -781,7 +560,7 @@
                                 <div class="grid grid-cols-2 gap-2 pt-1">
                                     <!-- Testar Ãudio (Preview) -->
                                     <button type="button" onclick="previewTtsAudio()" id="btnTtsPreview" class="btn-secondary py-2 px-3 text-xs flex items-center justify-center space-x-1.5">
-                                        <i class="fa-solid fa-play text-cyan-400"></i>
+                                        <i class="fa-solid fa-play text-[#C9A227]"></i>
                                         <span class="font-medium">Testar Ãudio</span>
                                     </button>
 
@@ -797,7 +576,7 @@
                         <!-- Panel: AutoCut IA (SilÃªncio & Respiros) -->
                         <div id="panel_ai_cut" class="hidden space-y-4">
                             <div class="bg-[var(--bg-elevated)] border border-[var(--border)] p-3.5 rounded-[var(--radius-md)] space-y-2">
-                                <div class="flex items-center space-x-2 text-cyan-400 font-semibold text-xs">
+                                <div class="flex items-center space-x-2 text-[#C9A227] font-semibold text-xs">
                                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                                     <span>Remover Respiros & SilÃªncios</span>
                                 </div>
@@ -837,7 +616,7 @@
                                 </div>
                                 <div>
                                     <label class="label-caps block mb-1.5">Estilo Visual CapCut / Stories:</label>
-                                    <select id="selCaptionPreset" onchange="applySubtitlePreset(this.value)" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none">
+                                    <select id="selCaptionPreset" onchange="applySubtitlePreset(this.value)" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]">
                                         <option value="capcut_karaoke">ðŸ”¥ CapCut KaraokÃª (Amarelo Neon)</option>
                                         <option value="instagram_sticker">âš¡ Instagram Stories (Tarja Preta)</option>
                                         <option value="hormozi_pop">ðŸ’¥ Hormozi Pop (Ciano Neon)</option>
@@ -850,23 +629,23 @@
                                 <div>
                                     <div class="flex justify-between items-center mb-1.5">
                                         <label class="label-caps">PosiÃ§Ã£o na Tela:</label>
-                                        <span class="text-[10px] text-cyan-400 font-mono" id="valSubtitlePosBadge">Y: 75%</span>
+                                        <span class="text-[10px] text-[#C9A227] font-mono" id="valSubtitlePosBadge">Y: 75%</span>
                                     </div>
                                     <div class="grid grid-cols-3 gap-1.5">
-                                        <button onclick="setSubtitlePositionPreset('top')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-cyan-400 text-[11px] font-medium text-white flex items-center justify-center space-x-1 transition">
-                                            <i class="fa-solid fa-arrow-up text-[10px] text-cyan-400"></i>
+                                        <button onclick="setSubtitlePositionPreset('top')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-[#C9A227] text-[11px] font-medium text-white flex items-center justify-center space-x-1 transition">
+                                            <i class="fa-solid fa-arrow-up text-[10px] text-[#C9A227]"></i>
                                             <span>Topo</span>
                                         </button>
-                                        <button onclick="setSubtitlePositionPreset('center')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-cyan-400 text-[11px] font-medium text-white flex items-center justify-center space-x-1 transition">
-                                            <i class="fa-solid fa-arrows-to-dot text-[10px] text-cyan-400"></i>
+                                        <button onclick="setSubtitlePositionPreset('center')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-[#C9A227] text-[11px] font-medium text-white flex items-center justify-center space-x-1 transition">
+                                            <i class="fa-solid fa-arrows-to-dot text-[10px] text-[#C9A227]"></i>
                                             <span>Centro</span>
                                         </button>
-                                        <button onclick="setSubtitlePositionPreset('bottom')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-cyan-400 text-[11px] font-medium text-white flex items-center justify-center space-x-1 transition">
-                                            <i class="fa-solid fa-arrow-down text-[10px] text-cyan-400"></i>
+                                        <button onclick="setSubtitlePositionPreset('bottom')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-[#C9A227] text-[11px] font-medium text-white flex items-center justify-center space-x-1 transition">
+                                            <i class="fa-solid fa-arrow-down text-[10px] text-[#C9A227]"></i>
                                             <span>Base</span>
                                         </button>
                                     </div>
-                                    <button onclick="toggleSafeAreaGuides()" id="btnToggleSafeArea" class="w-full mt-2 py-1.5 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-cyan-400/30 hover:border-cyan-400 text-[10px] text-cyan-300 flex items-center justify-center space-x-1.5 transition">
+                                    <button onclick="toggleSafeAreaGuides()" id="btnToggleSafeArea" class="w-full mt-2 py-1.5 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[#C9A227]/30 hover:border-[#C9A227] text-[10px] text-[#D4AF37] flex items-center justify-center space-x-1.5 transition">
                                         <i class="fa-solid fa-vector-square text-xs"></i>
                                         <span>Exibir Guias & Margens do Instagram</span>
                                     </button>
@@ -890,7 +669,7 @@
                                 <!-- CapCut Typography & Font Family -->
                                 <div>
                                     <label class="label-caps block mb-1">Modelo de Letra / Tipografia:</label>
-                                    <select id="selCaptionFont" onchange="setSubtitleFontFamily(this.value)" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none">
+                                    <select id="selCaptionFont" onchange="setSubtitleFontFamily(this.value)" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]">
                                         <option value="'Anton', sans-serif">ðŸ”¥ Anton (CapCut Bold Viral)</option>
                                         <option value="'Montserrat', sans-serif">âš¡ Montserrat ExtraBold</option>
                                         <option value="'Bebas Neue', cursive">ðŸŽ¬ Bebas Neue (Condensada / Stories)</option>
@@ -972,13 +751,13 @@
                             <div class="bg-[var(--bg-elevated)] p-3 rounded-[var(--radius-md)] border border-[var(--border)] space-y-2.5">
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center space-x-1.5">
-                                        <i class="fa-solid fa-list-check text-cyan-400 text-xs"></i>
+                                        <i class="fa-solid fa-list-check text-[#C9A227] text-xs"></i>
                                         <span class="label-caps font-bold text-[var(--text-primary)]">Editar Legenda Individual (CapCut)</span>
                                     </div>
-                                    <span id="captionSegmentsCount" class="text-[10px] text-cyan-400 font-mono font-semibold px-1.5 py-0.2 bg-[var(--bg-base)] rounded border border-[var(--border)]">0</span>
+                                    <span id="captionSegmentsCount" class="text-[10px] text-[#C9A227] font-mono font-semibold px-1.5 py-0.2 bg-[var(--bg-base)] rounded border border-[var(--border)]">0</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-1.5">
-                                    <button type="button" onclick="addCaptionSegmentAtPlayhead()" class="flex-1 py-1 px-2 rounded-[var(--radius-sm)] bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] flex items-center justify-center space-x-1 transition" title="Adicionar novo trecho de legenda na posiÃ§Ã£o atual da agulha">
+                                    <button type="button" onclick="addCaptionSegmentAtPlayhead()" class="flex-1 py-1 px-2 rounded-[var(--radius-sm)] bg-[#0F5C3F]/10 hover:bg-[#0F5C3F]/20 text-[#D4AF37] border border-[#C9A227]/30 text-[10px] flex items-center justify-center space-x-1 transition" title="Adicionar novo trecho de legenda na posiÃ§Ã£o atual da agulha">
                                         <i class="fa-solid fa-plus text-[9px]"></i>
                                         <span>+ Nova Legenda no Ponto</span>
                                     </button>
@@ -1009,7 +788,7 @@
                                 </button>
                                 <!-- Clarendon -->
                                 <button onclick="applyInstagramFilter('clarendon', 'Clarendon')" id="filterBtn_clarendon" class="bg-[var(--bg-elevated)] border border-[var(--border)] p-2.5 rounded-[var(--radius-md)] text-left flex items-center space-x-2.5 hover:border-[var(--border-accent)] transition">
-                                    <div class="w-7 h-7 rounded-[var(--radius-sm)] bg-gradient-to-tr from-blue-600 via-indigo-500 to-cyan-400 shrink-0"></div>
+                                    <div class="w-7 h-7 rounded-[var(--radius-sm)] bg-gradient-to-tr from-[#C9A227] via-[#A8871F] to-[#0F5C3F] shrink-0"></div>
                                     <span class="text-xs font-medium text-[var(--text-secondary)]">Clarendon</span>
                                 </button>
                                 <!-- Gingham -->
@@ -1024,7 +803,7 @@
                                 </button>
                                 <!-- Lark -->
                                 <button onclick="applyInstagramFilter('lark', 'Lark')" id="filterBtn_lark" class="bg-[var(--bg-elevated)] border border-[var(--border)] p-2.5 rounded-[var(--radius-md)] text-left flex items-center space-x-2.5 hover:border-[var(--border-accent)] transition">
-                                    <div class="w-7 h-7 rounded-[var(--radius-sm)] bg-gradient-to-tr from-cyan-300 to-blue-500 shrink-0"></div>
+                                    <div class="w-7 h-7 rounded-[var(--radius-sm)] bg-gradient-to-tr from-[#C9A227] to-[#0F5C3F] shrink-0"></div>
                                     <span class="text-xs font-medium text-[var(--text-secondary)]">Lark</span>
                                 </button>
                                 <!-- Valencia -->
@@ -1044,12 +823,12 @@
                                 </button>
                                 <!-- Teal & Orange -->
                                 <button onclick="applyInstagramFilter('teal_orange', 'Teal & Orange')" id="filterBtn_teal_orange" class="bg-[var(--bg-elevated)] border border-[var(--border)] p-2.5 rounded-[var(--radius-md)] text-left flex items-center space-x-2.5 hover:border-[var(--border-accent)] transition">
-                                    <div class="w-7 h-7 rounded-[var(--radius-sm)] bg-gradient-to-tr from-cyan-600 to-orange-500 shrink-0"></div>
+                                    <div class="w-7 h-7 rounded-[var(--radius-sm)] bg-gradient-to-tr from-[#C9A227] to-orange-500 shrink-0"></div>
                                     <span class="text-xs font-medium text-[var(--text-secondary)]">Teal/Orange</span>
                                 </button>
                                 <!-- Nitidez HDR -->
                                 <button onclick="applyInstagramFilter('hdr', 'Nitidez HDR')" id="filterBtn_hdr" class="bg-[var(--bg-elevated)] border border-[var(--border)] p-2.5 rounded-[var(--radius-md)] text-left flex items-center space-x-2.5 hover:border-[var(--border-accent)] transition">
-                                    <div class="w-7 h-7 rounded-[var(--radius-sm)] bg-gradient-to-tr from-blue-500 via-teal-400 to-emerald-400 shrink-0"></div>
+                                    <div class="w-7 h-7 rounded-[var(--radius-sm)] bg-gradient-to-tr from-[#C9A227] via-teal-400 to-emerald-400 shrink-0"></div>
                                     <span class="text-xs font-medium text-[var(--text-secondary)]">Nitidez HDR</span>
                                 </button>
                             </div>
@@ -1087,16 +866,16 @@
                     <div class="absolute top-3 floating-blur px-2.5 py-1 flex items-center space-x-2 text-xs z-30 select-none">
                         <!-- Dropdown Discreto de Tamanho (Clipchamp) -->
                         <div class="relative">
-                            <button id="btnAspectDropdown" onclick="toggleAspectDropdown(event)" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--border)] hover:border-cyan-400 text-xs text-white transition active:scale-95" title="Alterar ProporÃ§Ã£o do VÃ­deo">
-                                <i class="fa-regular fa-square text-cyan-400 text-xs"></i>
+                            <button id="btnAspectDropdown" onclick="toggleAspectDropdown(event)" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--border)] hover:border-[#C9A227] text-xs text-white transition active:scale-95" title="Alterar ProporÃ§Ã£o do VÃ­deo">
+                                <i class="fa-regular fa-square text-[#C9A227] text-xs"></i>
                                 <span id="lblCurrentAspect" class="font-medium text-xs">Vertical 9:16</span>
                                 <i class="fa-solid fa-chevron-down text-[8px] text-[var(--text-muted)] ml-0.5"></i>
                             </button>
                             <!-- Dropdown Menu Suspenso -->
-                            <div id="aspectDropdownMenu" class="hidden absolute top-full left-0 mt-1.5 w-60 bg-[#16181D] border border-[var(--border)] rounded-xl shadow-2xl p-1.5 z-50 text-xs space-y-0.5">
+                            <div id="aspectDropdownMenu" class="hidden absolute top-full left-0 mt-1.5 w-60 bg-[#1C1C1E] border border-[var(--border)] rounded-xl shadow-2xl p-1.5 z-50 text-xs space-y-0.5">
                                 <button onclick="selectPlayerRatio('16/9', 'Largo 16:9')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-[var(--bg-hover)] text-left text-white transition">
                                     <div class="flex items-center space-x-2">
-                                        <span class="w-4 text-center text-cyan-400 aspect-check" id="check_16_9"></span>
+                                        <span class="w-4 text-center text-[#C9A227] aspect-check" id="check_16_9"></span>
                                         <span class="w-3.5 h-2 border border-current rounded-[1px] inline-block shrink-0"></span>
                                         <div>
                                             <div class="font-semibold text-xs text-white">Largo 16:9</div>
@@ -1106,7 +885,7 @@
                                 </button>
                                 <button onclick="selectPlayerRatio('9/16', 'Vertical 9:16')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-[var(--bg-hover)] text-left text-white transition">
                                     <div class="flex items-center space-x-2">
-                                        <span class="w-4 text-center text-cyan-400 aspect-check" id="check_9_16">âœ“</span>
+                                        <span class="w-4 text-center text-[#C9A227] aspect-check" id="check_9_16">âœ“</span>
                                         <span class="w-2 h-3.5 border border-current rounded-[1px] inline-block shrink-0"></span>
                                         <div>
                                             <div class="font-semibold text-xs text-white">Vertical 9:16</div>
@@ -1116,7 +895,7 @@
                                 </button>
                                 <button onclick="selectPlayerRatio('1/1', 'Quadrado 1:1')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-[var(--bg-hover)] text-left text-white transition">
                                     <div class="flex items-center space-x-2">
-                                        <span class="w-4 text-center text-cyan-400 aspect-check" id="check_1_1"></span>
+                                        <span class="w-4 text-center text-[#C9A227] aspect-check" id="check_1_1"></span>
                                         <span class="w-2.5 h-2.5 border border-current rounded-[1px] inline-block shrink-0"></span>
                                         <div>
                                             <div class="font-semibold text-xs text-white">Quadrado 1:1</div>
@@ -1126,28 +905,28 @@
                                 </button>
                                 <button onclick="selectPlayerRatio('4/3', 'ClÃ¡ssico 4:3')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-left text-white transition">
                                     <div class="flex items-center space-x-2">
-                                        <span class="w-4 text-center text-cyan-400 aspect-check" id="check_4_3"></span>
+                                        <span class="w-4 text-center text-[#C9A227] aspect-check" id="check_4_3"></span>
                                         <span class="w-3 h-2.2 border border-current rounded-[1px] inline-block shrink-0"></span>
                                         <span class="text-xs">ClÃ¡ssico 4:3</span>
                                     </div>
                                 </button>
                                 <button onclick="selectPlayerRatio('4/5', 'Redes Sociais 4:5')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-left text-white transition">
                                     <div class="flex items-center space-x-2">
-                                        <span class="w-4 text-center text-cyan-400 aspect-check" id="check_4_5"></span>
+                                        <span class="w-4 text-center text-[#C9A227] aspect-check" id="check_4_5"></span>
                                         <span class="w-2.2 h-3 border border-current rounded-[1px] inline-block shrink-0"></span>
                                         <span class="text-xs">Redes Sociais 4:5</span>
                                     </div>
                                 </button>
                                 <button onclick="selectPlayerRatio('2.35/1', 'Cinema 21:9')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-left text-white transition">
                                     <div class="flex items-center space-x-2">
-                                        <span class="w-4 text-center text-cyan-400 aspect-check" id="check_235_1"></span>
+                                        <span class="w-4 text-center text-[#C9A227] aspect-check" id="check_235_1"></span>
                                         <span class="w-4 h-1.5 border border-current rounded-[1px] inline-block shrink-0"></span>
                                         <span class="text-xs">Cinema 21:9</span>
                                     </div>
                                 </button>
                                 <button onclick="selectPlayerRatio('2/3', 'Retrato 2:3')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-left text-white transition">
                                     <div class="flex items-center space-x-2">
-                                        <span class="w-4 text-center text-cyan-400 aspect-check" id="check_2_3"></span>
+                                        <span class="w-4 text-center text-[#C9A227] aspect-check" id="check_2_3"></span>
                                         <span class="w-2 h-3 border border-current rounded-[1px] inline-block shrink-0"></span>
                                         <span class="text-xs">Retrato 2:3</span>
                                     </div>
@@ -1187,24 +966,24 @@
                         <!-- Instagram / CapCut Safe-Area Snapping Guidelines Layer -->
                         <div id="safeAreaGuides" class="absolute inset-0 pointer-events-none transition-opacity duration-200 opacity-0 z-20">
                             <!-- Instagram Bounding Box (Safe Margin: Top 12%, Bottom 20%, Sides 7%) -->
-                            <div class="absolute inset-x-[7%] top-[12%] bottom-[20%] border border-dashed border-cyan-400/50 rounded-xl pointer-events-none">
-                                <div class="absolute -top-5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-black/85 text-[9px] font-mono text-cyan-300 tracking-wider uppercase border border-cyan-500/30 whitespace-nowrap">
+                            <div class="absolute inset-x-[7%] top-[12%] bottom-[20%] border border-dashed border-[#C9A227]/50 rounded-xl pointer-events-none">
+                                <div class="absolute -top-5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-black/85 text-[9px] font-mono text-[#D4AF37] tracking-wider uppercase border border-[#C9A227]/30 whitespace-nowrap">
                                     Margem Topo (Stories / Reels)
                                 </div>
-                                <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-black/85 text-[9px] font-mono text-cyan-300 tracking-wider uppercase border border-cyan-500/30 whitespace-nowrap">
+                                <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-black/85 text-[9px] font-mono text-[#D4AF37] tracking-wider uppercase border border-[#C9A227]/30 whitespace-nowrap">
                                     Margem Base (Legendas / Ãudio)
                                 </div>
                                 <!-- Corner Marks -->
-                                <div class="w-3 h-3 border-t-2 border-l-2 border-cyan-400 absolute -top-0.5 -left-0.5"></div>
-                                <div class="w-3 h-3 border-t-2 border-r-2 border-cyan-400 absolute -top-0.5 -right-0.5"></div>
-                                <div class="w-3 h-3 border-b-2 border-l-2 border-cyan-400 absolute -bottom-0.5 -left-0.5"></div>
-                                <div class="w-3 h-3 border-b-2 border-r-2 border-cyan-400 absolute -bottom-0.5 -right-0.5"></div>
+                                <div class="w-3 h-3 border-t-2 border-l-2 border-[#C9A227] absolute -top-0.5 -left-0.5"></div>
+                                <div class="w-3 h-3 border-t-2 border-r-2 border-[#C9A227] absolute -top-0.5 -right-0.5"></div>
+                                <div class="w-3 h-3 border-b-2 border-l-2 border-[#C9A227] absolute -bottom-0.5 -left-0.5"></div>
+                                <div class="w-3 h-3 border-b-2 border-r-2 border-[#C9A227] absolute -bottom-0.5 -right-0.5"></div>
                             </div>
 
                             <!-- Magnetic Center Crosshairs -->
-                            <div id="guideLineV" class="absolute left-1/2 top-0 bottom-0 w-px border-l border-dashed border-cyan-400/35 -translate-x-1/2 transition-all"></div>
-                            <div id="guideLineH" class="absolute top-1/2 left-0 right-0 h-px border-t border-dashed border-cyan-400/35 -translate-y-1/2 transition-all"></div>
-                            <div class="w-2.5 h-2.5 rounded-full border border-cyan-400/70 bg-cyan-400/40 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+                            <div id="guideLineV" class="absolute left-1/2 top-0 bottom-0 w-px border-l border-dashed border-[#C9A227]/35 -translate-x-1/2 transition-all"></div>
+                            <div id="guideLineH" class="absolute top-1/2 left-0 right-0 h-px border-t border-dashed border-[#C9A227]/35 -translate-y-1/2 transition-all"></div>
+                            <div class="w-2.5 h-2.5 rounded-full border border-[#C9A227]/70 bg-[#0F5C3F]/40 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></div>
                         </div>
 
                         <!-- Interactive Draggable Subtitle Box (CapCut & Instagram Style) -->
@@ -1218,8 +997,8 @@
                             <div id="subtitleBox" class="text-center font-black text-xl tracking-wide uppercase transition-all duration-150 inline-block px-3 py-1 rounded-lg" style="color: #FFE600; text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 2px 8px rgba(0,0,0,0.9);">
                                 LEGENDA SINCRONIZADA
                             </div>
-                            <div id="subtitleSelectionRing" class="absolute -inset-1 border border-cyan-400/0 rounded-lg pointer-events-none group-hover:border-cyan-400/50 transition-colors">
-                                <div class="absolute -top-4 right-0 px-1.5 py-0.2 rounded bg-black/85 border border-cyan-400/40 text-[9px] font-mono text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity" id="subtitleCoordsBadge">
+                            <div id="subtitleSelectionRing" class="absolute -inset-1 border border-[#C9A227]/0 rounded-lg pointer-events-none group-hover:border-[#C9A227]/50 transition-colors">
+                                <div class="absolute -top-4 right-0 px-1.5 py-0.2 rounded bg-black/85 border border-[#C9A227]/40 text-[9px] font-mono text-[#D4AF37] opacity-0 group-hover:opacity-100 transition-opacity" id="subtitleCoordsBadge">
                                     X: 50% | Y: 75%
                                 </div>
                             </div>
@@ -1255,8 +1034,8 @@
                 <!-- Resizer: Right Inspector Divider -->
 
                     <!-- RESIZER HORIZONTAL (PLAYER VS TIMELINE) -->
-                    <div id="resizerTimeline" class="h-2 w-full bg-[#13151A] hover:bg-cyan-500/60 active:bg-cyan-400 cursor-row-resize flex items-center justify-center transition-colors z-30 select-none group border-t border-b border-[var(--border)]" title="Arraste para redimensionar o reprodutor e a timeline">
-                        <div class="w-16 h-1 rounded-full bg-[var(--text-muted)] group-hover:bg-cyan-400 transition-colors"></div>
+                    <div id="resizerTimeline" class="h-2 w-full bg-[#1C1C1E] hover:bg-[#0F5C3F]/60 active:bg-[#0F5C3F] cursor-row-resize flex items-center justify-center transition-colors z-30 select-none group border-t border-b border-[var(--border)]" title="Arraste para redimensionar o reprodutor e a timeline">
+                        <div class="w-16 h-1 rounded-full bg-[var(--text-muted)] group-hover:bg-[#0F5C3F] transition-colors"></div>
                     </div>
 
                     <!-- PARTE INFERIOR: TIMELINE 100% LARGURA CENTRAL -->
@@ -1289,7 +1068,7 @@
 
                     <!-- Center: Play/Pause (toggles studioVideo playback) & Timecode -->
                     <div class="flex items-center space-x-3">
-                        <button onclick="togglePlayPause()" id="btnPlayPause" title="Reproduzir / Pausar [EspaÃ§o]" class="w-8 h-8 rounded-full bg-[var(--accent)] hover:brightness-110 text-[#0D0E11] flex items-center justify-center font-bold shadow-md transition active:scale-95">
+                        <button onclick="togglePlayPause()" id="btnPlayPause" title="Reproduzir / Pausar [EspaÃ§o]" class="w-8 h-8 rounded-full bg-[var(--accent)] hover:brightness-110 text-[#000000] flex items-center justify-center font-bold shadow-md transition active:scale-95">
                             <i class="fa-solid fa-play text-xs ml-0.5"></i>
                         </button>
                         <div class="font-mono font-semibold text-[var(--text-primary)] text-xs tracking-wider" id="timelineTimecode">00:00:00:00</div>
@@ -1315,9 +1094,9 @@
                 <div class="flex-1 overflow-x-auto overflow-y-auto px-3 py-2 space-y-2 relative" id="timelineTracksArea" onclick="seekByTimelineClick(event)">
 
                     <!-- Linha Visual do Ponto de Contato MagnÃ©tico entre Artefatos (Clipchamp Style) -->
-                    <div id="magneticContactGuide" class="hidden absolute top-0 bottom-0 w-[2px] bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,1)] z-50 pointer-events-none transition-opacity duration-75">
-                        <div class="absolute -top-6 -translate-x-1/2 px-2 py-0.5 rounded bg-[#101216] border border-cyan-400 text-[9px] font-mono font-bold text-cyan-300 shadow-xl whitespace-nowrap flex items-center space-x-1">
-                            <i class="fa-solid fa-magnet text-[8px] text-cyan-400"></i>
+                    <div id="magneticContactGuide" class="hidden absolute top-0 bottom-0 w-[2px] bg-[#0F5C3F] shadow-[0_0_12px_rgba(34,211,238,1)] z-50 pointer-events-none transition-opacity duration-75">
+                        <div class="absolute -top-6 -translate-x-1/2 px-2 py-0.5 rounded bg-[#000000] border border-[#C9A227] text-[9px] font-mono font-bold text-[#D4AF37] shadow-xl whitespace-nowrap flex items-center space-x-1">
+                            <i class="fa-solid fa-magnet text-[8px] text-[#C9A227]"></i>
                             <span>Ponto de Contato (0.00s)</span>
                         </div>
                     </div>
@@ -1345,7 +1124,7 @@
                     <!-- Track 2: VÃ­deo Principal (VÃ­deo 1) -->
                     <div class="flex items-center space-x-2">
                         <div class="w-36 text-[10px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center justify-between px-2 shrink-0 whitespace-nowrap bg-[var(--bg-elevated)]/60 rounded-[var(--radius-sm)] border border-[var(--border)]">
-                            <span class="flex items-center space-x-1.5"><i class="fa-solid fa-film text-blue-400"></i><span>VÃ­deo 1</span></span>
+                            <span class="flex items-center space-x-1.5"><i class="fa-solid fa-film text-[#C9A227]"></i><span>VÃ­deo 1</span></span>
                             <div class="flex items-center space-x-0.5">
                                 <button onclick="toggleTrackMute('video_audio')" id="mute_video_audio" class="btn-icon w-5 h-5 text-xs" title="Silenciar Ãudio do VÃ­deo"><i class="fa-solid fa-volume-high"></i></button>
                                 <button onclick="toggleTrackMute('video_display')" id="mute_video_display" class="btn-icon w-5 h-5 text-xs" title="Ocultar VÃ­deo"><i class="fa-solid fa-eye"></i></button>
@@ -1498,7 +1277,7 @@
                                 <!-- Tipografia -->
                                 <div>
                                     <label class="label-caps block mb-1">Fonte / Modelo:</label>
-                                    <select id="insSelCaptionFont" onchange="setSubtitleFontFamily(this.value); const el = document.getElementById('selCaptionFont'); if (el) el.value = this.value;" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none">
+                                    <select id="insSelCaptionFont" onchange="setSubtitleFontFamily(this.value); const el = document.getElementById('selCaptionFont'); if (el) el.value = this.value;" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]">
                                         <option value="'Anton', sans-serif">ðŸ”¥ Anton (CapCut Bold Viral)</option>
                                         <option value="'Montserrat', sans-serif">âš¡ Montserrat ExtraBold</option>
                                         <option value="'Bebas Neue', cursive">ðŸŽ¬ Bebas Neue (Condensada)</option>
@@ -1537,14 +1316,14 @@
                                 <div>
                                     <label class="label-caps block mb-1">Posicionamento RÃ¡pido:</label>
                                     <div class="grid grid-cols-3 gap-1.5">
-                                        <button type="button" onclick="setSubtitlePositionPreset('top')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-cyan-400 text-[11px] font-medium text-white flex items-center justify-center space-x-1">
-                                            <i class="fa-solid fa-arrow-up text-[10px] text-cyan-400"></i><span>Topo</span>
+                                        <button type="button" onclick="setSubtitlePositionPreset('top')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-[#C9A227] text-[11px] font-medium text-white flex items-center justify-center space-x-1">
+                                            <i class="fa-solid fa-arrow-up text-[10px] text-[#C9A227]"></i><span>Topo</span>
                                         </button>
-                                        <button type="button" onclick="setSubtitlePositionPreset('center')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-cyan-400 text-[11px] font-medium text-white flex items-center justify-center space-x-1">
-                                            <i class="fa-solid fa-arrows-to-dot text-[10px] text-cyan-400"></i><span>Centro</span>
+                                        <button type="button" onclick="setSubtitlePositionPreset('center')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-[#C9A227] text-[11px] font-medium text-white flex items-center justify-center space-x-1">
+                                            <i class="fa-solid fa-arrows-to-dot text-[10px] text-[#C9A227]"></i><span>Centro</span>
                                         </button>
-                                        <button type="button" onclick="setSubtitlePositionPreset('bottom')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-cyan-400 text-[11px] font-medium text-white flex items-center justify-center space-x-1">
-                                            <i class="fa-solid fa-arrow-down text-[10px] text-cyan-400"></i><span>Base</span>
+                                        <button type="button" onclick="setSubtitlePositionPreset('bottom')" class="py-1 px-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] hover:border-[#C9A227] text-[11px] font-medium text-white flex items-center justify-center space-x-1">
+                                            <i class="fa-solid fa-arrow-down text-[10px] text-[#C9A227]"></i><span>Base</span>
                                         </button>
                                     </div>
                                 </div>
@@ -1554,13 +1333,13 @@
                             <div class="bg-[var(--bg-elevated)] p-3 rounded-[var(--radius-md)] border border-[var(--border)] space-y-2.5">
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center space-x-1.5">
-                                        <i class="fa-solid fa-list-check text-cyan-400 text-xs"></i>
+                                        <i class="fa-solid fa-list-check text-[#C9A227] text-xs"></i>
                                         <span class="label-caps font-bold text-[var(--text-primary)]">Trechos de Legenda (CapCut)</span>
                                     </div>
-                                    <span id="insCaptionSegmentsCount" class="text-[10px] text-cyan-400 font-mono font-semibold px-1.5 py-0.2 bg-[var(--bg-base)] rounded border border-[var(--border)]">0</span>
+                                    <span id="insCaptionSegmentsCount" class="text-[10px] text-[#C9A227] font-mono font-semibold px-1.5 py-0.2 bg-[var(--bg-base)] rounded border border-[var(--border)]">0</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-1.5">
-                                    <button type="button" onclick="addCaptionSegmentAtPlayhead()" class="flex-1 py-1 px-2 rounded-[var(--radius-sm)] bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] flex items-center justify-center space-x-1 transition" title="Adicionar novo trecho de legenda na posiÃ§Ã£o atual da agulha">
+                                    <button type="button" onclick="addCaptionSegmentAtPlayhead()" class="flex-1 py-1 px-2 rounded-[var(--radius-sm)] bg-[#0F5C3F]/10 hover:bg-[#0F5C3F]/20 text-[#D4AF37] border border-[#C9A227]/30 text-[10px] flex items-center justify-center space-x-1 transition" title="Adicionar novo trecho de legenda na posiÃ§Ã£o atual da agulha">
                                         <i class="fa-solid fa-plus text-[9px]"></i>
                                         <span>+ Nova Legenda no Ponto</span>
                                     </button>
@@ -1583,7 +1362,7 @@
                 <!-- CLIPCHAMP RIGHT SLIM DOCK (48PX) -->
 
                 <!-- 5. CLIPCHAMP RIGHT SLIM DOCK (48PX) -->
-                <nav id="clipchampRightDock" class="w-12 bg-[#121317] border-l border-[var(--border)] flex flex-col items-center py-2 space-y-1.5 z-30 shrink-0 select-none">
+                <nav id="clipchampRightDock" class="w-12 bg-[#1C1C1E] border-l border-[var(--border)] flex flex-col items-center py-2 space-y-1.5 z-30 shrink-0 select-none">
                     <button onclick="toggleRightDockTool('captions')" id="rightDockBtn_captions" class="right-dock-btn" title="Legendas">
                         <i class="fa-solid fa-closed-captioning text-sm"></i>
                         <span class="text-[8px] mt-0.5 font-medium">Legendas</span>
@@ -1627,7 +1406,7 @@
             </header>
 
             <!-- 2. INSHOT VIDEO CANVAS (Clean Central Viewing Area) -->
-            <main class="flex-1 min-h-0 bg-[#141414] flex items-center justify-center relative overflow-hidden p-2" id="mobileCanvasContainer">
+            <main class="flex-1 min-h-0 bg-[#1C1C1E] flex items-center justify-center relative overflow-hidden p-2" id="mobileCanvasContainer">
                 <div id="mobilePlayerFrame" class="relative max-h-full max-w-full flex items-center justify-center overflow-hidden shadow-2xl rounded-sm bg-black" style="aspect-ratio: 9/16; height: 100%;">
                     <video id="mobileVideo" class="w-full h-full object-contain pointer-events-auto" playsinline preload="auto" onclick="toggleMobilePlay()"></video>
                     <img id="mobileImage" class="w-full h-full object-contain pointer-events-auto hidden" onclick="toggleMobilePlay()" alt="Preview da Foto" />
@@ -1640,7 +1419,7 @@
                 </div>
 
                 <!-- Empty State When No Video Is Loaded -->
-                <div id="mobileEmptyState" class="absolute inset-0 flex flex-col items-center justify-center p-4 bg-[#141414] z-20 text-center">
+                <div id="mobileEmptyState" class="absolute inset-0 flex flex-col items-center justify-center p-4 bg-[#1C1C1E] z-20 text-center">
                     <div onclick="openMobileMediaSheet()" class="w-16 h-16 rounded-full bg-[#FE2C55] text-white flex items-center justify-center text-2xl mb-3 shadow-lg cursor-pointer active:scale-95 transition">
                         <i class="fa-solid fa-plus"></i>
                     </div>
@@ -1765,7 +1544,7 @@
             </div>
 
             <!-- 5. INSHOT TIMELINE ROW WITH RED [+] BUTTON, SILENCIAR & THUMBNAIL TRACK -->
-            <div class="h-20 bg-[#141414] px-3 flex items-center space-x-3 shrink-0 relative overflow-hidden select-none">
+            <div class="h-20 bg-[#1C1C1E] px-3 flex items-center space-x-3 shrink-0 relative overflow-hidden select-none">
                 
                 <!-- Red InShot Add Media [+] Pill Button -->
                 <button onclick="openInShotAddPopup()" class="w-11 h-11 rounded-2xl bg-[#FF3B5C] hover:bg-[#E02447] text-white flex items-center justify-center text-xl shrink-0 shadow-lg active:scale-90 transition" title="Adicionar Clipe / Foto">
@@ -1779,7 +1558,7 @@
                 </button>
 
                 <!-- InShot Video Reel with Thumbnails and Film Strip with Drag Handle -->
-                <div class="flex-1 h-12 bg-[#222222] rounded-md relative flex items-center overflow-x-auto scrollbar-none cursor-pointer border border-white/10" id="mobileTimelineStrip" onclick="seekByMobileTimeline(event)">
+                <div class="flex-1 h-12 bg-[#2C2C2E] rounded-md relative flex items-center overflow-x-auto scrollbar-none cursor-pointer border border-white/10" id="mobileTimelineStrip" onclick="seekByMobileTimeline(event)">
                     
                     <!-- Fixed Center White Line Indicator with Round Handle (Exact InShot Replica) -->
                     <div id="mobilePlayheadNeedle" class="absolute inset-y-0 left-0 w-0.5 bg-white z-30 pointer-events-none shadow-[0_0_6px_rgba(255,255,255,0.9)] transition-[left] duration-75">
@@ -1790,7 +1569,7 @@
 
                     <!-- Filmstrip Clips Container -->
                     <div id="mobileClipsStripContainer" class="flex items-center h-full min-w-full px-2 space-x-1">
-                        <div class="h-10 bg-[#333333] border border-white/20 rounded flex items-center px-3 text-xs text-white/90 font-medium truncate min-w-full shadow-inner">
+                        <div class="h-10 bg-[#3A3A3C] border border-white/20 rounded flex items-center px-3 text-xs text-white/90 font-medium truncate min-w-full shadow-inner">
                             <i class="fa-solid fa-film mr-2 text-amber-400 text-xs"></i>
                             <span id="mobileTrackLabel">Carregue um vÃ­deo</span>
                         </div>
@@ -1800,7 +1579,7 @@
             </div>
 
             <!-- 6. INSHOT TIME RULER & COUNTER FOOTER (24px) -->
-            <div class="h-6 px-4 bg-[#141414] flex items-center justify-between text-[11px] font-mono text-white/50 shrink-0 border-t border-white/5">
+            <div class="h-6 px-4 bg-[#1C1C1E] flex items-center justify-between text-[11px] font-mono text-white/50 shrink-0 border-t border-white/5">
                 <span id="mobileTimeCur" class="text-white font-bold">0:00.0</span>
                 <div class="flex space-x-6 text-[9px] text-white/30 hidden xs:flex">
                     <span>00:00</span>
@@ -1845,7 +1624,7 @@
                     <div id="areaPdfCapitulos" class="hidden space-y-3 pt-2">
                         <div>
                             <label class="label-caps block mb-1">Capítulo ou Seção Identificada:</label>
-                            <select id="selPdfCapitulo" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2 text-xs text-white focus:outline-none"></select>
+                            <select id="selPdfCapitulo" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2 text-xs text-white"></select>
                         </div>
                         <button onclick="gerarSuitePdf()" id="btnGerarSuitePdf" class="w-full py-2.5 rounded-[var(--radius-md)] bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-110 text-white font-bold text-xs flex items-center justify-center space-x-2 transition shadow-md">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -1862,13 +1641,13 @@
                             <span>Suíte Editorial Pronta</span>
                         </span>
                         <button onclick="copiarConteudo('boxPromptPdf')" class="btn-secondary py-1 px-2.5 text-xs">
-                            <i class="fa-regular fa-copy mr-1 text-cyan-400"></i> Copiar Prompt Mestre
+                            <i class="fa-regular fa-copy mr-1 text-[#C9A227]"></i> Copiar Prompt Mestre
                         </button>
                     </div>
 
                     <div>
                         <label class="label-caps block mb-1">Prompt Mestre de Publicação (Resumo + Carrossel + Reels + Stories):</label>
-                        <div id="boxPromptPdf" class="w-full p-3 rounded-[var(--radius-md)] bg-[var(--bg-base)] border border-[var(--border)] font-mono text-xs text-cyan-300 max-h-60 overflow-y-auto whitespace-pre-wrap leading-relaxed select-text"></div>
+                        <div id="boxPromptPdf" class="w-full p-3 rounded-[var(--radius-md)] bg-[var(--bg-base)] border border-[var(--border)] font-mono text-xs text-[#D4AF37] max-h-60 overflow-y-auto whitespace-pre-wrap leading-relaxed select-text"></div>
                     </div>
 
                     <div>
@@ -1908,7 +1687,7 @@
                     <div>
                         <label class="label-caps block mb-1">Link do Vídeo (Instagram, TikTok, YouTube):</label>
                         <div class="flex space-x-2">
-                            <input type="text" id="inputSocialUrl" placeholder="Cole o link do Reels, Shorts ou TikTok aqui..." class="flex-1 bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-md)] px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
+                            <input type="text" id="inputSocialUrl" placeholder="Cole o link do Reels, Shorts ou TikTok aqui..." class="flex-1 bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-md)] px-3 py-2 text-xs text-white focus:border-emerald-400">
                             <button onclick="colarLinkSocial()" class="btn-secondary px-3 py-2 text-xs" title="Colar link da área de transferência">
                                 <i class="fa-regular fa-paste"></i>
                             </button>
@@ -1917,13 +1696,13 @@
 
                     <div>
                         <label class="label-caps block mb-1">Formato do Download:</label>
-                        <select id="selectSocialFormato" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2 text-xs text-white focus:outline-none">
+                        <select id="selectSocialFormato" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2 text-xs text-white">
                             <option value="video">🎬 Vídeo Nativo Alta Qualidade (MP4)</option>
                             <option value="audio">🎵 Apenas Áudio (MP3)</option>
                         </select>
                     </div>
 
-                    <button onclick="executarDownloadSocial()" id="btnSocialDownload" class="w-full py-2.5 rounded-[var(--radius-md)] bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-[#0D0E11] font-bold text-xs flex items-center justify-center space-x-2 transition shadow-md">
+                    <button onclick="executarDownloadSocial()" id="btnSocialDownload" class="w-full py-2.5 rounded-[var(--radius-md)] bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-[#000000] font-bold text-xs flex items-center justify-center space-x-2 transition shadow-md">
                         <i class="fa-solid fa-bolt"></i>
                         <span>Baixar para a Linha do Tempo</span>
                     </button>
@@ -1979,10 +1758,10 @@
 
                     <div>
                         <label class="label-caps block mb-1">Sujeito da Cena (Prompt):</label>
-                        <input type="text" id="inputFotoSujeito" value="Coach Montanha" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-md)] px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400">
+                        <input type="text" id="inputFotoSujeito" value="Coach Montanha" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-md)] px-3 py-2 text-xs text-white focus:border-purple-400">
                     </div>
 
-                    <button onclick="executarAnaliseFoto()" id="btnFotoAnalisar" class="w-full py-2.5 rounded-[var(--radius-md)] bg-gradient-to-r from-purple-600 to-indigo-500 hover:brightness-110 text-white font-bold text-xs flex items-center justify-center space-x-2 transition shadow-md">
+                    <button onclick="executarAnaliseFoto()" id="btnFotoAnalisar" class="w-full py-2.5 rounded-[var(--radius-md)] bg-gradient-to-r from-purple-600 to-[#0F5C3F] hover:brightness-110 text-white font-bold text-xs flex items-center justify-center space-x-2 transition shadow-md">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                         <span>Extrair Paleta & Prompt Cinematográfico</span>
                     </button>
@@ -2026,7 +1805,7 @@
                 </div>
                 <div class="border-b border-[var(--border)] pb-3">
                     <h2 class="text-lg font-bold text-[var(--text-primary)] flex items-center space-x-2">
-                        <i class="fa-solid fa-wand-magic-sparkles text-cyan-400"></i>
+                        <i class="fa-solid fa-wand-magic-sparkles text-[#C9A227]"></i>
                         <span>Locução Neural & Text to Audio</span>
                     </h2>
                     <p class="text-xs text-[var(--text-secondary)] mt-0.5">
@@ -2040,13 +1819,13 @@
                             <label class="label-caps">Texto da Narração:</label>
                             <span id="standaloneTtsCharCount" class="text-[10px] text-[var(--text-muted)] font-mono">0 / 2000</span>
                         </div>
-                        <textarea id="standaloneTtsInput" rows="5" maxlength="2000" oninput="document.getElementById('standaloneTtsCharCount').innerText = this.value.length + ' / 2000'" placeholder="Digite ou cole aqui o roteiro para transformar em áudio narrado..." class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] p-3 text-xs text-white placeholder-[var(--text-muted)] focus:border-cyan-400 focus:outline-none resize-none"></textarea>
+                        <textarea id="standaloneTtsInput" rows="5" maxlength="2000" oninput="document.getElementById('standaloneTtsCharCount').innerText = this.value.length + ' / 2000'" placeholder="Digite ou cole aqui o roteiro para transformar em áudio narrado..." class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] p-3 text-xs text-white placeholder-[var(--text-muted)] focus:border-[#C9A227] resize-none"></textarea>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="label-caps block mb-1">Voz Neural de Alta Fidelidade:</label>
-                            <select id="standaloneTtsVoice" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2.5 text-xs text-white focus:border-cyan-400 focus:outline-none">
+                            <select id="standaloneTtsVoice" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2.5 text-xs text-white focus:border-[#C9A227]">
                                 <optgroup label="🇧🇷 Vozes Brasileiras (Naturais)">
                                     <option value="pt-BR-AntonioNeural" selected>pt-BR-Antonio (Masculino Enérgico / Dinâmico)</option>
                                     <option value="pt-BR-FranciscaNeural">pt-BR-Francisca (Feminina Natural / Clara)</option>
@@ -2066,7 +1845,7 @@
                         </div>
                         <div>
                             <label class="label-caps block mb-1">Velocidade Calibrada (Ritmo Real):</label>
-                            <select id="standaloneTtsRate" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2.5 text-xs text-white focus:border-cyan-400 focus:outline-none font-mono">
+                            <select id="standaloneTtsRate" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2.5 text-xs text-white focus:border-[#C9A227] font-mono">
                                 <option value="-10">0.90x — Calmo e Pausado</option>
                                 <option value="0">1.00x — Conversa Natural</option>
                                 <option value="6" selected>1.06x — Dinâmico Equilibrado (Reels/Shorts)</option>
@@ -2077,7 +1856,7 @@
                         </div>
                     </div>
 
-                    <button onclick="executeStandaloneTts()" id="btnStandaloneTts" class="w-full py-3 rounded-[var(--radius-md)] bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white font-bold text-xs flex items-center justify-center space-x-2 transition shadow-md active:scale-95">
+                    <button onclick="executeStandaloneTts()" id="btnStandaloneTts" class="w-full py-3 rounded-[var(--radius-md)] bg-gradient-to-r from-[#C9A227] to-[#0F5C3F] hover:brightness-110 text-white font-bold text-xs flex items-center justify-center space-x-2 transition shadow-md active:scale-95">
                         <i class="fa-solid fa-waveform-lines"></i>
                         <span>Gerar Áudio MP3 Agora</span>
                     </button>
@@ -2097,7 +1876,7 @@
                     </div>
                     <audio id="playerStandaloneTts" controls class="w-full h-10 rounded bg-[var(--bg-base)]"></audio>
                     <div id="boxStandaloneTtsPathInfo" class="mt-2 p-2.5 rounded-lg bg-black/40 border border-white/10 text-[11px] text-white/80 space-y-1">
-                        <div class="flex items-center justify-between text-cyan-400 font-bold">
+                        <div class="flex items-center justify-between text-[#C9A227] font-bold">
                             <span class="flex items-center gap-1.5"><i class="fa-solid fa-hard-drive"></i> Arquivo gravado no dispositivo:</span>
                             <button id="btnCopyAudioPath" onclick="navigator.clipboard.writeText(this.dataset.path || ''); showToast('Caminho copiado!');" class="text-[10px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white">Copiar</button>
                         </div>
@@ -2140,7 +1919,7 @@
 
                     <div>
                         <label class="label-caps block mb-1">Idioma do Áudio:</label>
-                        <select id="subStandaloneLang" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2 text-xs text-white focus:outline-none">
+                        <select id="subStandaloneLang" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2 text-xs text-white">
                             <option value="pt" selected>Português (Brasil)</option>
                             <option value="en">Inglês</option>
                             <option value="es">Espanhol</option>
@@ -2182,7 +1961,7 @@
                     <span class="text-xs font-bold uppercase tracking-wider text-amber-400 font-mono">Áudio Studio Pro</span>
                 </div>
 
-                <div class="p-6 rounded-2xl bg-[#181A20] border border-[var(--border)] shadow-xl space-y-5">
+                <div class="p-6 rounded-2xl bg-[#1C1C1E] border border-[var(--border)] shadow-xl space-y-5">
                     <div>
                         <h2 class="text-lg font-black text-white flex items-center space-x-2">
                             <i class="fa-solid fa-music text-amber-400"></i>
@@ -2201,7 +1980,7 @@
                             <span>Forma de Onda</span>
                             <span id="audioStudioDuration">00:00 / 00:00</span>
                         </div>
-                        <canvas id="audioStudioWaveform" width="700" height="80" class="w-full h-20 rounded-lg bg-[#0e1014]"></canvas>
+                        <canvas id="audioStudioWaveform" width="700" height="80" class="w-full h-20 rounded-lg bg-[#000000]"></canvas>
                         <audio id="audioStudioPlayer" controls class="w-full h-8 mt-2"></audio>
                     </div>
 
@@ -2244,12 +2023,12 @@
         <!-- ARTCRAFT BENCHMARK: MODAL MEUS PROJETOS (MULTI-PROJECTS)       -->
     <!-- ============================================================== -->
     <div id="projectsModal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center hidden p-3 md:p-6 select-none">
-        <div class="bg-[#15171D] border border-[#2B2F3A] rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
+        <div class="bg-[#1C1C1E] border border-[#3A3A3C] rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
             
             <!-- Projects Header -->
-            <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between bg-[#121317]">
+            <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between bg-[#1C1C1E]">
                 <div class="flex items-center space-x-3">
-                    <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center text-sm">
+                    <div class="w-8 h-8 rounded-lg bg-[#0F5C3F]/10 border border-[#C9A227]/20 text-[#C9A227] flex items-center justify-center text-sm">
                         <i class="fa-solid fa-folder-tree"></i>
                     </div>
                     <div>
@@ -2277,14 +2056,14 @@
 
                 <!-- Empty State -->
                 <div id="projectsEmptyState" class="hidden flex-col items-center justify-center p-12 text-center text-[var(--text-muted)]">
-                    <i class="fa-solid fa-folder-open text-4xl mb-3 opacity-20 text-cyan-400"></i>
+                    <i class="fa-solid fa-folder-open text-4xl mb-3 opacity-20 text-[#C9A227]"></i>
                     <div class="font-bold text-sm text-[var(--text-secondary)]">Nenhum projeto salvo ainda</div>
                     <div class="text-xs text-[var(--text-muted)] mt-1">Clique em "Novo Projeto" ou salve o projeto atual com Ctrl+S.</div>
                 </div>
             </div>
 
             <!-- Projects Footer -->
-            <div class="px-5 py-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--text-muted)] bg-[#121317]">
+            <div class="px-5 py-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--text-muted)] bg-[#1C1C1E]">
                 <span id="projectsCountIndicator">0 projetos salvos</span>
                 <button onclick="saveCurrentProject()" class="text-emerald-400 hover:underline flex items-center space-x-1">
                     <i class="fa-solid fa-floppy-disk text-[10px]"></i>
@@ -2298,12 +2077,12 @@
     <!-- ARTCRAFT BENCHMARK: MODAL DE CONFIGURAÇÕES (SETTINGS)          -->
     <!-- ============================================================== -->
     <div id="settingsModal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center hidden p-4 select-none">
-        <div class="bg-[#15171D] border border-[#2B2F3A] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
+        <div class="bg-[#1C1C1E] border border-[#3A3A3C] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
             
             <!-- Modal Header -->
-            <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between bg-[#121317]">
+            <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between bg-[#1C1C1E]">
                 <div class="flex items-center space-x-2">
-                    <i class="fa-solid fa-gear text-cyan-400 text-sm"></i>
+                    <i class="fa-solid fa-gear text-[#C9A227] text-sm"></i>
                     <h3 class="font-bold text-sm text-white">Configurações</h3>
                 </div>
                 <button onclick="closeSettingsModal()" class="btn-icon text-xs text-[var(--text-muted)] hover:text-white">
@@ -2315,9 +2094,9 @@
             <div class="flex-1 flex overflow-hidden">
                 
                 <!-- Left Sidebar Tabs -->
-                <div class="w-48 border-r border-[var(--border)] p-2 space-y-1 bg-[#121317]/50 text-xs shrink-0">
+                <div class="w-48 border-r border-[var(--border)] p-2 space-y-1 bg-[#1C1C1E]/50 text-xs shrink-0">
                     <button onclick="setSettingsTab('general')" id="setTab_general" class="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-left text-white bg-[var(--bg-elevated)] font-semibold transition">
-                        <i class="fa-solid fa-sliders text-xs w-4 text-cyan-400"></i>
+                        <i class="fa-solid fa-sliders text-xs w-4 text-[#C9A227]"></i>
                         <span>Geral</span>
                     </button>
                     <button onclick="setSettingsTab('downloads')" id="setTab_downloads" class="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-left text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-hover)] transition">
@@ -2325,7 +2104,7 @@
                         <span>Downloads & Mídia</span>
                     </button>
                     <button onclick="setSettingsTab('device')" id="setTab_device" class="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-left text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-hover)] transition">
-                        <i class="fa-solid fa-mobile-screen text-xs w-4 text-blue-400"></i>
+                        <i class="fa-solid fa-mobile-screen text-xs w-4 text-[#C9A227]"></i>
                         <span>Celular & USB</span>
                     </button>
                     <button onclick="setSettingsTab('export')" id="setTab_export" class="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-left text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-hover)] transition">
@@ -2376,9 +2155,9 @@
                         <div class="space-y-1.5 pb-3 border-b border-[var(--border)]">
                             <div class="flex justify-between items-center">
                                 <span class="font-bold text-white text-xs">Sensibilidade de Corte de Silêncio (AutoCut):</span>
-                                <span class="font-mono text-cyan-400 font-semibold" id="valCfgSilence">-30 dB</span>
+                                <span class="font-mono text-[#C9A227] font-semibold" id="valCfgSilence">-30 dB</span>
                             </div>
-                            <input type="range" min="-50" max="-10" value="-30" class="w-full accent-cyan-400" oninput="document.getElementById('valCfgSilence').textContent = this.value + ' dB'; saveAppSetting('cfgSilence', this.value)">
+                            <input type="range" min="-50" max="-10" value="-30" class="w-full accent-[#C9A227]" oninput="document.getElementById('valCfgSilence').textContent = this.value + ' dB'; saveAppSetting('cfgSilence', this.value)">
                             <div class="text-[10px] text-[var(--text-muted)]">Valores menores cortam até sussurros; valores maiores mantêm pausas naturais.</div>
                         </div>
                     </div>
@@ -2408,7 +2187,7 @@
                     <!-- TAB 3: CELULAR & USB -->
                     <div id="setPanel_device" class="hidden space-y-4">
                         <div class="p-3 rounded-xl bg-[var(--bg-base)] border border-[var(--border)] space-y-2">
-                            <div class="flex items-center space-x-2 text-cyan-400 font-bold">
+                            <div class="flex items-center space-x-2 text-[#C9A227] font-bold">
                                 <i class="fa-solid fa-mobile-screen"></i>
                                 <span>Conexão USB com Celular (ADB)</span>
                             </div>
@@ -2446,19 +2225,19 @@
                         <div class="grid grid-cols-2 gap-2 text-[11px]">
                             <div class="flex items-center justify-between p-2 rounded bg-[var(--bg-base)] border border-[var(--border)]">
                                 <span class="text-[var(--text-secondary)]">Play / Pausa</span>
-                                <kbd class="px-2 py-0.5 rounded bg-[var(--bg-hover)] text-cyan-400 font-mono font-bold">Espaço</kbd>
+                                <kbd class="px-2 py-0.5 rounded bg-[var(--bg-hover)] text-[#C9A227] font-mono font-bold">Espaço</kbd>
                             </div>
                             <div class="flex items-center justify-between p-2 rounded bg-[var(--bg-base)] border border-[var(--border)]">
                                 <span class="text-[var(--text-secondary)]">Cortar na Agulha</span>
-                                <kbd class="px-2 py-0.5 rounded bg-[var(--bg-hover)] text-cyan-400 font-mono font-bold">Ctrl + X</kbd>
+                                <kbd class="px-2 py-0.5 rounded bg-[var(--bg-hover)] text-[#C9A227] font-mono font-bold">Ctrl + X</kbd>
                             </div>
                             <div class="flex items-center justify-between p-2 rounded bg-[var(--bg-base)] border border-[var(--border)]">
                                 <span class="text-[var(--text-secondary)]">Copiar Clipe</span>
-                                <kbd class="px-2 py-0.5 rounded bg-[var(--bg-hover)] text-cyan-400 font-mono font-bold">Ctrl + C</kbd>
+                                <kbd class="px-2 py-0.5 rounded bg-[var(--bg-hover)] text-[#C9A227] font-mono font-bold">Ctrl + C</kbd>
                             </div>
                             <div class="flex items-center justify-between p-2 rounded bg-[var(--bg-base)] border border-[var(--border)]">
                                 <span class="text-[var(--text-secondary)]">Colar na Agulha</span>
-                                <kbd class="px-2 py-0.5 rounded bg-[var(--bg-hover)] text-cyan-400 font-mono font-bold">Ctrl + V</kbd>
+                                <kbd class="px-2 py-0.5 rounded bg-[var(--bg-hover)] text-[#C9A227] font-mono font-bold">Ctrl + V</kbd>
                             </div>
                             <div class="flex items-center justify-between p-2 rounded bg-[var(--bg-base)] border border-[var(--border)]">
                                 <span class="text-[var(--text-secondary)]">Excluir Clipe</span>
@@ -2466,7 +2245,7 @@
                             </div>
                             <div class="flex items-center justify-between p-2 rounded bg-[var(--bg-base)] border border-[var(--border)]">
                                 <span class="text-[var(--text-secondary)]">Avanço Rápido</span>
-                                <kbd class="px-2 py-0.5 rounded bg-[var(--bg-hover)] text-cyan-400 font-mono font-bold">L</kbd>
+                                <kbd class="px-2 py-0.5 rounded bg-[var(--bg-hover)] text-[#C9A227] font-mono font-bold">L</kbd>
                             </div>
                         </div>
                     </div>
@@ -2474,7 +2253,7 @@
                     <!-- TAB 6: SOBRE -->
                     <div <!-- TAB 7: ATUALIZACOES APK -->
                     <div id="setPanel_updates" class="hidden space-y-4">
-                        <div class="p-4 rounded-xl bg-[#121317] border border-[#2B2F3A] space-y-3">
+                        <div class="p-4 rounded-xl bg-[#1C1C1E] border border-[#3A3A3C] space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center space-x-2">
                                     <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
@@ -2503,7 +2282,7 @@
                     </div>
 
                     id="setPanel_about" class="hidden space-y-3 text-center py-4">
-                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-white text-2xl font-extrabold mx-auto shadow-lg">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#C9A227] to-[#0F5C3F] flex items-center justify-center text-white text-2xl font-extrabold mx-auto shadow-lg">
                             ⛰️
                         </div>
                         <div>
@@ -2519,7 +2298,7 @@
             </div>
 
             <!-- Modal Footer -->
-            <div class="px-5 py-3 border-t border-[var(--border)] flex justify-end bg-[#121317]">
+            <div class="px-5 py-3 border-t border-[var(--border)] flex justify-end bg-[#1C1C1E]">
                 <button onclick="closeSettingsModal()" class="btn-primary py-1.5 px-4 text-xs">
                     Fechar
                 </button>
@@ -2531,12 +2310,12 @@
     <!-- ARTCRAFT BENCHMARK: MODAL MINHA BIBLIOTECA (MY LIBRARY)        -->
     <!-- ============================================================== -->
     <div id="libraryModal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center hidden p-3 md:p-6 select-none">
-        <div class="bg-[#15171D] border border-[#2B2F3A] rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+        <div class="bg-[#1C1C1E] border border-[#3A3A3C] rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
             
             <!-- Library Header -->
-            <div class="px-5 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3 bg-[#121317]">
+            <div class="px-5 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3 bg-[#1C1C1E]">
                 <div class="flex items-center space-x-3">
-                    <div class="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center text-xs">
+                    <div class="w-7 h-7 rounded-lg bg-[#0F5C3F]/10 border border-[#C9A227]/20 text-[#C9A227] flex items-center justify-center text-xs">
                         <i class="fa-solid fa-layer-group"></i>
                     </div>
                     <div>
@@ -2549,7 +2328,7 @@
                 <div class="flex items-center space-x-2">
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-[10px] text-[var(--text-muted)]"></i>
-                        <input type="text" id="inputLibrarySearch" placeholder="Buscar arquivo..." oninput="filterLibrarySearch(this.value)" class="bg-[var(--bg-base)] border border-[var(--border)] rounded-lg pl-7 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400 w-36 sm:w-48">
+                        <input type="text" id="inputLibrarySearch" placeholder="Buscar arquivo..." oninput="filterLibrarySearch(this.value)" class="bg-[var(--bg-base)] border border-[var(--border)] rounded-lg pl-7 pr-3 py-1.5 text-xs text-white focus:border-[#C9A227] w-36 sm:w-48">
                     </div>
                     <button onclick="loadAndRenderLibrary()" class="btn-secondary px-2.5 py-1.5 text-xs" title="Atualizar Lista">
                         <i class="fa-solid fa-rotate-right"></i>
@@ -2564,7 +2343,7 @@
             </div>
 
             <!-- Library Sub-bar: Filter Tabs -->
-            <div class="px-5 py-2 border-b border-[var(--border)] flex items-center justify-between bg-[#14161C] text-xs">
+            <div class="px-5 py-2 border-b border-[var(--border)] flex items-center justify-between bg-[#1C1C1E] text-xs">
                 <div class="flex items-center space-x-1" id="libraryFilterTabs">
                     <button onclick="filterLibraryType('all')" id="libFilter_all" class="px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] text-white font-medium text-[11px] transition">
                         Todos (<span id="libCount_all">0</span>)
@@ -2601,7 +2380,7 @@
             </div>
 
             <!-- Library Footer -->
-            <div class="px-5 py-2.5 border-t border-[var(--border)] flex items-center justify-between text-[11px] text-[var(--text-muted)] bg-[#121317]">
+            <div class="px-5 py-2.5 border-t border-[var(--border)] flex items-center justify-between text-[11px] text-[var(--text-muted)] bg-[#1C1C1E]">
                 <span id="libraryTotalCount">Carregando mídias...</span>
                 <span>Armazenamento local seguro • Zero buffer</span>
             </div>
@@ -2639,7 +2418,7 @@
         </div>
 
         <!-- Reorder Drawer Container -->
-        <div class="bg-[#181A20] border-t border-white/10 rounded-t-2xl p-3 flex flex-col shadow-2xl">
+        <div class="bg-[#1C1C1E] border-t border-white/10 rounded-t-2xl p-3 flex flex-col shadow-2xl">
             <!-- Header -->
             <div class="flex items-center justify-between px-2 pb-2 border-b border-white/5">
                 <div class="flex items-center space-x-2 text-white/90">
@@ -2677,9 +2456,9 @@
         <div onclick="closeMobileMediaSheet()" class="flex-1"></div>
         <div class="bg-[var(--bg-panel)] border-t border-[var(--border)] rounded-t-[18px] max-h-[75vh] flex flex-col overflow-hidden shadow-2xl">
             <!-- Header -->
-            <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between shrink-0 bg-[#121317]">
+            <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between shrink-0 bg-[#1C1C1E]">
                 <div class="flex items-center space-x-2">
-                    <div class="w-2.5 h-2.5 rounded-full bg-cyan-400"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-[#0F5C3F]"></div>
                     <span class="font-bold text-xs text-white">Mídias & Importações</span>
                 </div>
                 <button onclick="closeMobileMediaSheet()" class="w-7 h-7 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] flex items-center justify-center hover:text-white active:scale-95 transition">
@@ -2688,17 +2467,17 @@
             </div>
             
             <!-- Quick Actions -->
-            <div class="p-3 grid grid-cols-3 gap-1.5 border-b border-[var(--border)] bg-[#101216] shrink-0">
-                <button onclick="document.getElementById('mobileNativeFileInput').click(); closeMobileMediaSheet()" class="py-2 px-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-[11px] font-semibold text-white flex flex-col items-center justify-center space-y-1 active:scale-95 transition">
+            <div class="p-3 grid grid-cols-3 gap-1.5 border-b border-[var(--border)] bg-[#000000] shrink-0">
+                <button onclick="document.getElementById('mobileNativeFileInput').click(); closeMobileMediaSheet()" class="py-2 px-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-[11px] font-semibold text-white flex flex-col items-center justify-center space-y-1 active:scale-95 transition">
                     <i class="fa-solid fa-file-arrow-up text-amber-400"></i>
                     <span>Galeria</span>
                 </button>
-                <button onclick="pullLatestRedmiVideo(); closeMobileMediaSheet()" class="py-2 px-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-[11px] font-semibold text-white flex flex-col items-center justify-center space-y-1 active:scale-95 transition">
-                    <i class="fa-solid fa-camera text-cyan-400"></i>
+                <button onclick="pullLatestRedmiVideo(); closeMobileMediaSheet()" class="py-2 px-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-[11px] font-semibold text-white flex flex-col items-center justify-center space-y-1 active:scale-95 transition">
+                    <i class="fa-solid fa-camera text-[#C9A227]"></i>
                     <span>Redmi 12</span>
                 </button>
-                <button onclick="closeMobileMediaSheet(); openCloudImportModal()" class="py-2 px-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-[11px] font-semibold text-white flex flex-col items-center justify-center space-y-1 active:scale-95 transition">
-                    <i class="fa-solid fa-cloud text-blue-400"></i>
+                <button onclick="closeMobileMediaSheet(); openCloudImportModal()" class="py-2 px-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-[11px] font-semibold text-white flex flex-col items-center justify-center space-y-1 active:scale-95 transition">
+                    <i class="fa-solid fa-cloud text-[#C9A227]"></i>
                     <span>Nuvem</span>
                 </button>
             </div>
@@ -2715,7 +2494,7 @@
         <!-- 2. MOBILE BOTTOM SHEET: FILTROS & AJUSTAR (EXACT INSHOT REPLICA) -->
     <div id="mobileFiltersSheet" class="fixed inset-0 z-50 flex flex-col justify-end hidden bg-black/75 backdrop-blur-md select-none">
         <div onclick="closeMobileFiltersSheet()" class="flex-1"></div>
-        <div class="bg-[#1c1d22] border-t border-white/10 rounded-t-[20px] p-4 flex flex-col space-y-4 shadow-2xl">
+        <div class="bg-[#1C1C1E] border-t border-white/10 rounded-t-[20px] p-4 flex flex-col space-y-4 shadow-2xl">
             <!-- Top Controls: Sub-Tabs & Actions -->
             <div class="flex items-center justify-between pb-2 border-b border-white/10">
                 <div class="flex items-center space-x-6 text-sm">
@@ -2746,7 +2525,7 @@
                         <span class="text-[10px] text-white/80 font-medium">Bright</span>
                     </button>
                     <button onclick="applyInShotFilterPreset('story')" class="flex flex-col items-center space-y-1.5 shrink-0 group">
-                        <div class="w-14 h-14 rounded-xl border border-white/20 overflow-hidden bg-gradient-to-tr from-rose-500 to-indigo-600 flex items-center justify-center group-hover:border-white">
+                        <div class="w-14 h-14 rounded-xl border border-white/20 overflow-hidden bg-gradient-to-tr from-rose-500 to-[#0F5C3F] flex items-center justify-center group-hover:border-white">
                             <i class="fa-solid fa-wand-magic-sparkles text-white text-base"></i>
                         </div>
                         <span class="text-[10px] text-white/80 font-medium">Story</span>
@@ -2770,7 +2549,7 @@
                         <span class="text-[10px] text-white/80 font-medium">Warm</span>
                     </button>
                     <button onclick="applyInShotFilterPreset('cool')" class="flex flex-col items-center space-y-1.5 shrink-0 group">
-                        <div class="w-14 h-14 rounded-xl border border-white/20 overflow-hidden bg-gradient-to-tr from-cyan-600 to-blue-800 flex items-center justify-center group-hover:border-white">
+                        <div class="w-14 h-14 rounded-xl border border-white/20 overflow-hidden bg-gradient-to-tr from-[#C9A227] to-[#0F5C3F] flex items-center justify-center group-hover:border-white">
                             <i class="fa-solid fa-snowflake text-white text-base"></i>
                         </div>
                         <span class="text-[10px] text-white/80 font-medium">Cool</span>
@@ -2789,9 +2568,9 @@
                 <div class="space-y-2">
                     <div class="flex items-center justify-between text-xs font-semibold text-white/80">
                         <span id="inshotCurrentAdjustLabel">Brilho</span>
-                        <span id="inshotCurrentAdjustVal" class="text-cyan-400 font-mono">100%</span>
+                        <span id="inshotCurrentAdjustVal" class="text-[#C9A227] font-mono">100%</span>
                     </div>
-                    <input type="range" id="inshotAdjustSlider" min="0" max="200" value="100" class="w-full accent-cyan-400 cursor-pointer" oninput="updateInShotAdjustment(this.value)">
+                    <input type="range" id="inshotAdjustSlider" min="0" max="200" value="100" class="w-full accent-[#C9A227] cursor-pointer" oninput="updateInShotAdjustment(this.value)">
                 </div>
 
                 <div class="grid grid-cols-4 gap-2 pt-1 border-t border-white/5">
@@ -2826,7 +2605,7 @@
     <!-- 2B. MOBILE BOTTOM SHEET: EFEITOS VFX DINÂMICOS (INSHOT REPLICA) -->
     <div id="mobileEffectsSheet" class="fixed inset-0 z-50 flex flex-col justify-end hidden bg-black/75 backdrop-blur-md select-none">
         <div onclick="closeMobileEffectsSheet()" class="flex-1"></div>
-        <div class="bg-[#1c1d22] border-t border-white/10 rounded-t-[20px] p-4 flex flex-col space-y-4 shadow-2xl">
+        <div class="bg-[#1C1C1E] border-t border-white/10 rounded-t-[20px] p-4 flex flex-col space-y-4 shadow-2xl">
             <div class="flex items-center justify-between pb-2 border-b border-white/10">
                 <span class="text-sm font-bold text-white flex items-center space-x-2">
                     <i class="fa-solid fa-star text-amber-400"></i>
@@ -2844,8 +2623,8 @@
                     </div>
                     <span class="text-[10px] text-white font-medium">Original</span>
                 </button>
-                <button onclick="applyInShotVfx('slow-zoom')" class="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400 text-center flex flex-col items-center space-y-1.5 active:scale-95 transition">
-                    <div class="w-10 h-10 rounded-lg bg-cyan-950/40 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                <button onclick="applyInShotVfx('slow-zoom')" class="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-[#C9A227] text-center flex flex-col items-center space-y-1.5 active:scale-95 transition">
+                    <div class="w-10 h-10 rounded-lg bg-[#0F5C3F]/20/40 border border-[#C9A227]/30 flex items-center justify-center text-[#C9A227]">
                         <i class="fa-solid fa-magnifying-glass-plus text-base"></i>
                     </div>
                     <span class="text-[10px] text-white font-medium">Slow Zoom</span>
@@ -2887,7 +2666,7 @@
                         <span class="text-[9px] text-amber-400">InShot Style</span>
                     </label>
                     <div class="flex space-x-2">
-                        <input type="text" id="mobileCustomTextInput" placeholder="Digite seu texto aqui..." class="flex-1 bg-[var(--bg-base)] border border-[var(--border)] rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <input type="text" id="mobileCustomTextInput" placeholder="Digite seu texto aqui..." class="flex-1 bg-[var(--bg-base)] border border-[var(--border)] rounded px-2.5 py-1.5 text-xs text-white focus:border-amber-400">
                         <button onclick="applyMobileCustomText()" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs rounded transition active:scale-95">
                             Aplicar
                         </button>
@@ -2909,20 +2688,20 @@
                 <div>
                     <label class="label-caps block mb-1">Posicionar na Tela:</label>
                     <div class="grid grid-cols-3 gap-1.5">
-                        <button onclick="setSubtitlePositionPreset('top')" class="py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-white font-medium text-[11px] flex items-center justify-center space-x-1 active:scale-95 transition">
-                            <i class="fa-solid fa-arrow-up text-[10px] text-cyan-400"></i>
+                        <button onclick="setSubtitlePositionPreset('top')" class="py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-white font-medium text-[11px] flex items-center justify-center space-x-1 active:scale-95 transition">
+                            <i class="fa-solid fa-arrow-up text-[10px] text-[#C9A227]"></i>
                             <span>Topo</span>
                         </button>
-                        <button onclick="setSubtitlePositionPreset('center')" class="py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-white font-medium text-[11px] flex items-center justify-center space-x-1 active:scale-95 transition">
-                            <i class="fa-solid fa-arrows-to-dot text-[10px] text-cyan-400"></i>
+                        <button onclick="setSubtitlePositionPreset('center')" class="py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-white font-medium text-[11px] flex items-center justify-center space-x-1 active:scale-95 transition">
+                            <i class="fa-solid fa-arrows-to-dot text-[10px] text-[#C9A227]"></i>
                             <span>Centro</span>
                         </button>
-                        <button onclick="setSubtitlePositionPreset('bottom')" class="py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-white font-medium text-[11px] flex items-center justify-center space-x-1 active:scale-95 transition">
-                            <i class="fa-solid fa-arrow-down text-[10px] text-cyan-400"></i>
+                        <button onclick="setSubtitlePositionPreset('bottom')" class="py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-white font-medium text-[11px] flex items-center justify-center space-x-1 active:scale-95 transition">
+                            <i class="fa-solid fa-arrow-down text-[10px] text-[#C9A227]"></i>
                             <span>Base</span>
                         </button>
                     </div>
-                    <button onclick="toggleSafeAreaGuides()" class="w-full mt-2 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-cyan-400/30 text-cyan-300 text-[10px] flex items-center justify-center space-x-1 active:scale-95 transition">
+                    <button onclick="toggleSafeAreaGuides()" class="w-full mt-2 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[#C9A227]/30 text-[#D4AF37] text-[10px] flex items-center justify-center space-x-1 active:scale-95 transition">
                         <i class="fa-solid fa-vector-square text-xs"></i>
                         <span>Alternar Margens de Segurança Instagram</span>
                     </button>
@@ -2932,9 +2711,9 @@
                 <div>
                     <div class="flex justify-between items-center mb-1">
                         <label class="label-caps">Tamanho do Texto:</label>
-                        <span id="mobileValSubtitleSize" class="text-[10px] text-cyan-400 font-mono font-bold">18px</span>
+                        <span id="mobileValSubtitleSize" class="text-[10px] text-[#C9A227] font-mono font-bold">18px</span>
                     </div>
-                    <input type="range" id="mobileSliderSubtitleSize" min="12" max="64" value="18" oninput="setSubtitleFontSize(this.value);" class="w-full h-1.5 bg-[var(--bg-hover)] rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                    <input type="range" id="mobileSliderSubtitleSize" min="12" max="64" value="18" oninput="setSubtitleFontSize(this.value);" class="w-full h-1.5 bg-[var(--bg-hover)] rounded-lg appearance-none cursor-pointer accent-[#C9A227]">
                 </div>
 
                 <!-- Font family for mobile -->
@@ -2985,7 +2764,7 @@
                     </div>
                 </div>
 
-                <button onclick="triggerAutoCaptions(); closeMobileSubtitleSheet()" class="w-full py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-[#0D0E11] font-bold text-xs shadow active:scale-95 transition flex items-center justify-center space-x-2">
+                <button onclick="triggerAutoCaptions(); closeMobileSubtitleSheet()" class="w-full py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-[#000000] font-bold text-xs shadow active:scale-95 transition flex items-center justify-center space-x-2">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                     <span>Gerar Legendas Sincronizadas</span>
                 </button>
@@ -2999,7 +2778,7 @@
         <div class="bg-[var(--bg-panel)] border-t border-[var(--border)] rounded-t-[18px] p-4 flex flex-col space-y-3 shadow-2xl">
             <div class="flex items-center justify-between pb-2 border-b border-[var(--border)]">
                 <span class="font-bold text-xs text-white flex items-center space-x-2">
-                    <i class="fa-solid fa-crop-simple text-cyan-400"></i>
+                    <i class="fa-solid fa-crop-simple text-[#C9A227]"></i>
                     <span>Formato do Vídeo</span>
                 </span>
                 <button onclick="closeMobileRatioSheet()" class="w-7 h-7 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] flex items-center justify-center hover:text-white active:scale-95 transition">
@@ -3007,27 +2786,27 @@
                 </button>
             </div>
             <div class="grid grid-cols-3 gap-2 text-xs">
-                <button onclick="applyMobileRatio('9/16')" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
-                    <span class="font-bold text-cyan-400 text-xs">9:16</span>
+                <button onclick="applyMobileRatio('9/16')" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
+                    <span class="font-bold text-[#C9A227] text-xs">9:16</span>
                     <span class="text-[10px] text-[var(--text-muted)]">Reels / Shorts</span>
                 </button>
-                <button onclick="applyMobileRatio('16/9')" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
+                <button onclick="applyMobileRatio('16/9')" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
                     <span class="font-bold text-white text-xs">16:9</span>
                     <span class="text-[10px] text-[var(--text-muted)]">YouTube</span>
                 </button>
-                <button onclick="applyMobileRatio('1/1')" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
+                <button onclick="applyMobileRatio('1/1')" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
                     <span class="font-bold text-white text-xs">1:1</span>
                     <span class="text-[10px] text-[var(--text-muted)]">Feed Quadrado</span>
                 </button>
-                <button onclick="applyMobileRatio('4/5')" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
+                <button onclick="applyMobileRatio('4/5')" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
                     <span class="font-bold text-white text-xs">4:5</span>
                     <span class="text-[10px] text-[var(--text-muted)]">Instagram Retrato</span>
                 </button>
-                <button onclick="applyMobileRatio('2.35/1')" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
+                <button onclick="applyMobileRatio('2.35/1')" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
                     <span class="font-bold text-white text-xs">2.35:1</span>
                     <span class="text-[10px] text-[var(--text-muted)]">Cinemascope</span>
                 </button>
-                <button onclick="toggleFitCover(); closeMobileRatioSheet()" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
+                <button onclick="toggleFitCover(); closeMobileRatioSheet()" class="p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center flex flex-col items-center space-y-1 text-white active:scale-95 transition">
                     <i class="fa-solid fa-expand text-xs text-amber-400"></i>
                     <span class="text-[10px] text-[var(--text-muted)]">Preencher / Enquadrar</span>
                 </button>
@@ -3041,7 +2820,7 @@
         <div class="bg-[var(--bg-panel)] border-t border-[var(--border)] rounded-t-[18px] p-4 flex flex-col space-y-3 shadow-2xl">
             <div class="flex items-center justify-between pb-2 border-b border-[var(--border)]">
                 <span class="font-bold text-xs text-white flex items-center space-x-2">
-                    <i class="fa-solid fa-gauge-high text-blue-400"></i>
+                    <i class="fa-solid fa-gauge-high text-[#C9A227]"></i>
                     <span>Velocidade de Reprodução</span>
                 </span>
                 <button onclick="closeMobileSpeedSheet()" class="w-7 h-7 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] flex items-center justify-center hover:text-white active:scale-95 transition">
@@ -3049,11 +2828,11 @@
                 </button>
             </div>
             <div class="grid grid-cols-5 gap-2 text-xs">
-                <button onclick="applySpeedChange('0.5'); closeMobileSpeedSheet()" class="py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center font-bold text-white active:scale-95 transition">0.5x</button>
-                <button onclick="applySpeedChange('1.0'); closeMobileSpeedSheet()" class="py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center font-bold text-cyan-400 active:scale-95 transition">1.0x</button>
-                <button onclick="applySpeedChange('1.5'); closeMobileSpeedSheet()" class="py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center font-bold text-white active:scale-95 transition">1.5x</button>
-                <button onclick="applySpeedChange('2.0'); closeMobileSpeedSheet()" class="py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center font-bold text-white active:scale-95 transition">2.0x</button>
-                <button onclick="applySpeedChange('3.0'); closeMobileSpeedSheet()" class="py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 text-center font-bold text-white active:scale-95 transition">3.0x</button>
+                <button onclick="applySpeedChange('0.5'); closeMobileSpeedSheet()" class="py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center font-bold text-white active:scale-95 transition">0.5x</button>
+                <button onclick="applySpeedChange('1.0'); closeMobileSpeedSheet()" class="py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center font-bold text-[#C9A227] active:scale-95 transition">1.0x</button>
+                <button onclick="applySpeedChange('1.5'); closeMobileSpeedSheet()" class="py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center font-bold text-white active:scale-95 transition">1.5x</button>
+                <button onclick="applySpeedChange('2.0'); closeMobileSpeedSheet()" class="py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center font-bold text-white active:scale-95 transition">2.0x</button>
+                <button onclick="applySpeedChange('3.0'); closeMobileSpeedSheet()" class="py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] text-center font-bold text-white active:scale-95 transition">3.0x</button>
             </div>
         </div>
     </div>
@@ -3079,8 +2858,8 @@
                     <span class="text-[11px] font-bold text-white">Extrair MP3 do Vídeo</span>
                     <span class="text-[9px] text-[var(--text-muted)]">Cria trilha separada</span>
                 </button>
-                <button onclick="document.getElementById('fileInput').click(); closeMobileAudioSheet()" class="p-3 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-cyan-400 flex flex-col items-center justify-center space-y-1.5 active:scale-95 transition">
-                    <i class="fa-solid fa-folder-open text-cyan-400 text-lg"></i>
+                <button onclick="document.getElementById('fileInput').click(); closeMobileAudioSheet()" class="p-3 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#C9A227] flex flex-col items-center justify-center space-y-1.5 active:scale-95 transition">
+                    <i class="fa-solid fa-folder-open text-[#C9A227] text-lg"></i>
                     <span class="text-[11px] font-bold text-white">Importar Áudio / Trilha</span>
                     <span class="text-[9px] text-[var(--text-muted)]">Do armazenamento</span>
                 </button>
@@ -3089,13 +2868,13 @@
             <!-- Mobile Neural TTS (Gerar Voz) -->
             <div class="bg-[var(--bg-elevated)] p-3 rounded-[var(--radius-sm)] border border-[var(--border)] space-y-2">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-cyan-400 flex items-center space-x-1.5">
+                    <span class="text-[11px] font-bold text-[#C9A227] flex items-center space-x-1.5">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                         <span>Gerar Locução Neural (TTS)</span>
                     </span>
                 </div>
-                <textarea id="mobileTtsText" rows="3" placeholder="Digite o texto que a voz neural brasileira deve falar..." class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] p-2 text-xs text-white placeholder-[var(--text-muted)] focus:outline-none focus:border-cyan-400 resize-none"></textarea>
-                <button onclick="generateMobileTts()" id="btnMobileTts" class="w-full py-2 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-[var(--radius-sm)] text-white text-xs font-bold active:scale-95 transition shadow">
+                <textarea id="mobileTtsText" rows="3" placeholder="Digite o texto que a voz neural brasileira deve falar..." class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] p-2 text-xs text-white placeholder-[var(--text-muted)] focus:border-[#C9A227] resize-none"></textarea>
+                <button onclick="generateMobileTts()" id="btnMobileTts" class="w-full py-2 bg-gradient-to-r from-[#C9A227] to-[#0F5C3F] rounded-[var(--radius-sm)] text-white text-xs font-bold active:scale-95 transition shadow">
                     <i class="fa-solid fa-sparkles mr-1"></i> Gerar e Adicionar à Timeline
                 </button>
             </div>
@@ -3104,7 +2883,7 @@
             <div class="bg-[var(--bg-elevated)] p-3 rounded-[var(--radius-sm)] border border-[var(--border)] space-y-1.5">
                 <div class="flex justify-between text-[11px]">
                     <span class="text-[var(--text-secondary)] font-medium">Volume do Áudio:</span>
-                    <span id="mobileAudioVolVal" class="text-cyan-400 font-mono font-bold">100%</span>
+                    <span id="mobileAudioVolVal" class="text-[#C9A227] font-mono font-bold">100%</span>
                 </div>
                 <input type="range" id="mobileAudioVolSlider" min="0" max="100" value="100" oninput="setMobileAudioVolume(this.value)" class="w-full h-1.5 bg-[var(--bg-hover)] rounded-lg appearance-none cursor-pointer accent-[var(--accent)]">
             </div>
@@ -3121,7 +2900,7 @@
         <div class="modal-box p-6 w-[520px] max-w-full space-y-4 bg-[var(--bg-panel)] border border-[var(--border)] rounded-[var(--radius-lg)] shadow-2xl">
             <div class="flex justify-between items-center border-b border-[var(--border)] pb-3">
                 <span class="font-bold text-sm text-[var(--text-primary)] flex items-center space-x-2.5">
-                    <i class="fa-solid fa-cloud-arrow-down text-cyan-400"></i>
+                    <i class="fa-solid fa-cloud-arrow-down text-[#C9A227]"></i>
                     <span>Importar da Nuvem ou Link</span>
                 </span>
                 <button onclick="closeCloudImportModal()" class="btn-icon"><i class="fa-solid fa-xmark text-xs"></i></button>
@@ -3135,8 +2914,8 @@
                 <div>
                     <label class="label-caps block mb-1.5">Link Público da Nuvem ou URL Direta:</label>
                     <div class="flex items-center space-x-2">
-                        <input type="url" id="inputCloudUrl" placeholder="https://drive.google.com/file/d/... ou https://dropbox.com/..." class="flex-1 bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono">
-                        <button onclick="pasteFromClipboardToCloudInput()" class="px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-cyan-400 hover:text-white" title="Colar da área de transferência">
+                        <input type="url" id="inputCloudUrl" placeholder="https://drive.google.com/file/d/... ou https://dropbox.com/..." class="flex-1 bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2 text-xs text-white focus:border-[#C9A227] font-mono">
+                        <button onclick="pasteFromClipboardToCloudInput()" class="px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[#C9A227] hover:text-white" title="Colar da área de transferência">
                             <i class="fa-solid fa-paste"></i>
                         </button>
                     </div>
@@ -3145,12 +2924,12 @@
                 <!-- Service Badges -->
                 <div class="flex items-center space-x-3 text-[11px] text-[var(--text-muted)] pt-1 flex-wrap gap-y-1">
                     <span class="flex items-center space-x-1"><i class="fa-brands fa-google-drive text-amber-400"></i><span>Google Drive</span></span>
-                    <span class="flex items-center space-x-1"><i class="fa-brands fa-dropbox text-blue-400"></i><span>Dropbox</span></span>
+                    <span class="flex items-center space-x-1"><i class="fa-brands fa-dropbox text-[#C9A227]"></i><span>Dropbox</span></span>
                     <span class="flex items-center space-x-1"><i class="fa-solid fa-images text-emerald-400"></i><span>Google Fotos</span></span>
                     <span class="flex items-center space-x-1"><i class="fa-solid fa-link text-purple-400"></i><span>Link Direto</span></span>
                 </div>
 
-                <div id="cloudImportProgress" class="hidden p-3 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-cyan-400/30 text-xs text-cyan-300 flex items-center space-x-3">
+                <div id="cloudImportProgress" class="hidden p-3 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[#C9A227]/30 text-xs text-[#D4AF37] flex items-center space-x-3">
                     <i class="fa-solid fa-spinner fa-spin text-sm"></i>
                     <span id="cloudImportProgressText">Baixando arquivo da nuvem e preparando para edição...</span>
                 </div>
@@ -3160,7 +2939,7 @@
                 <button onclick="closeCloudImportModal()" class="px-4 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] text-xs font-semibold hover:text-white">
                     Cancelar
                 </button>
-                <button onclick="submitCloudImport()" id="btnSubmitCloudImport" class="px-5 py-2 rounded-full bg-[var(--accent)] text-[#0D0E11] font-bold text-xs shadow hover:brightness-110 active:scale-95 transition flex items-center space-x-1.5">
+                <button onclick="submitCloudImport()" id="btnSubmitCloudImport" class="px-5 py-2 rounded-full bg-[var(--accent)] text-[#000000] font-bold text-xs shadow hover:brightness-110 active:scale-95 transition flex items-center space-x-1.5">
                     <i class="fa-solid fa-cloud-arrow-down"></i>
                     <span>Baixar & Importar</span>
                 </button>
@@ -3196,7 +2975,7 @@
                             <span class="font-medium text-[var(--text-primary)]">Beat Sync</span>
                         </div>
                         <div onclick="closeCapCutToolsModal(); applySpeedChange(1.5)" class="bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--border)] p-3 rounded-[var(--radius-md)] cursor-pointer transition flex flex-col items-center space-y-2">
-                            <div class="w-9 h-9 rounded-full bg-[var(--bg-panel)] text-blue-400 flex items-center justify-center text-sm"><i class="fa-solid fa-gauge-high"></i></div>
+                            <div class="w-9 h-9 rounded-full bg-[var(--bg-panel)] text-[#C9A227] flex items-center justify-center text-sm"><i class="fa-solid fa-gauge-high"></i></div>
                             <span class="font-medium text-[var(--text-primary)]">Velocidade</span>
                         </div>
                     </div>
@@ -3210,7 +2989,7 @@
                             <span class="font-medium text-[var(--text-primary)]">Filtros Instagram</span>
                         </div>
                         <div onclick="captureCurrentFrame(); closeCapCutToolsModal()" class="bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--border)] p-3 rounded-[var(--radius-md)] cursor-pointer transition flex flex-col items-center space-y-2">
-                            <div class="w-9 h-9 rounded-full bg-[var(--bg-panel)] text-blue-400 flex items-center justify-center text-sm"><i class="fa-solid fa-camera"></i></div>
+                            <div class="w-9 h-9 rounded-full bg-[var(--bg-panel)] text-[#C9A227] flex items-center justify-center text-sm"><i class="fa-solid fa-camera"></i></div>
                             <span class="font-medium text-[var(--text-primary)]">Capturar Foto</span>
                         </div>
                         <div onclick="closeCapCutToolsModal(); extractAudioFromCurrentVideo()" class="bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--border)] p-3 rounded-[var(--radius-md)] cursor-pointer transition flex flex-col items-center space-y-2">
@@ -3241,7 +3020,7 @@
             <div class="space-y-3 text-xs">
                 <div>
                     <label class="label-caps block mb-1.5">Resolução & Proporção:</label>
-                    <select id="selExportRes" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2 text-[var(--text-primary)] focus:outline-none">
+                    <select id="selExportRes" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2 text-[var(--text-primary)]">
                         <option value="1080p">1080p Full HD (Recomendado)</option>
                         <option value="4k">4K Ultra HD (Alta Resolução)</option>
                         <option value="720p">720p HD (Rápido e Leve)</option>
@@ -3273,15 +3052,15 @@
     <!-- ============================================================== -->
     <!-- TIMELINE CLIP CONTEXT MENU (Right-Click Floating Menu)         -->
     <!-- ============================================================== -->
-    <div id="clipContextMenu" class="clip-context-menu hidden fixed z-50 bg-[#181A20] border border-[var(--border)] rounded-lg shadow-2xl py-1 text-xs select-none w-56 text-[var(--text-primary)]">
+    <div id="clipContextMenu" class="clip-context-menu hidden fixed z-50 bg-[#1C1C1E] border border-[var(--border)] rounded-lg shadow-2xl py-1 text-xs select-none w-56 text-[var(--text-primary)]">
         <!-- Duplicar (Ctrl+D) -->
         <div id="menuBtnDuplicate" onclick="duplicateSelectedClip(); closeClipContextMenu();" class="ctx-item px-3 py-1.5 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center justify-between">
-            <span class="flex items-center space-x-2"><i class="fa-regular fa-clone text-cyan-400 w-4"></i><span>Duplicar</span></span>
+            <span class="flex items-center space-x-2"><i class="fa-regular fa-clone text-[#C9A227] w-4"></i><span>Duplicar</span></span>
             <span class="text-[10px] text-[var(--text-muted)] font-mono">Ctrl+D</span>
         </div>
         <!-- Copiar (Ctrl+C) -->
         <div id="menuBtnCopy" onclick="copySelectedClip(); closeClipContextMenu();" class="ctx-item px-3 py-1.5 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center justify-between">
-            <span class="flex items-center space-x-2"><i class="fa-regular fa-copy text-cyan-400 w-4"></i><span>Copiar</span></span>
+            <span class="flex items-center space-x-2"><i class="fa-regular fa-copy text-[#C9A227] w-4"></i><span>Copiar</span></span>
             <span class="text-[10px] text-[var(--text-muted)] font-mono">Ctrl+C</span>
         </div>
         <!-- Colar (Ctrl+V) -->
@@ -3304,7 +3083,7 @@
         </div>
         <!-- Congelar Quadro (F) -->
         <div id="menuBtnFreeze" onclick="freezeSelectedClipFrame(); closeClipContextMenu();" class="ctx-item px-3 py-1.5 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center justify-between">
-            <span class="flex items-center space-x-2"><i class="fa-solid fa-snowflake text-blue-400 w-4"></i><span>Congelar Quadro</span></span>
+            <span class="flex items-center space-x-2"><i class="fa-solid fa-snowflake text-[#C9A227] w-4"></i><span>Congelar Quadro</span></span>
             <span class="text-[10px] text-[var(--text-muted)] font-mono">F</span>
         </div>
         <!-- Renomear -->
@@ -3321,7 +3100,7 @@
                 <i class="fa-solid fa-chevron-right text-[10px] text-[var(--text-muted)]"></i>
             </div>
             <!-- Submenu dropdown -->
-            <div class="hidden group-hover/sub:block absolute left-full top-0 ml-0.5 w-48 bg-[#181A20] border border-[var(--border)] rounded-lg shadow-2xl py-1 text-xs">
+            <div class="hidden group-hover/sub:block absolute left-full top-0 ml-0.5 w-48 bg-[#1C1C1E] border border-[var(--border)] rounded-lg shadow-2xl py-1 text-xs">
                 <div id="menuBtnMute" onclick="toggleClipMute(); closeClipContextMenu();" class="px-3 py-1.5 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center space-x-2">
                     <i class="fa-solid fa-volume-xmark text-amber-400 w-4"></i><span id="ctxMuteLabel">Ativar Mudo</span>
                 </div>
@@ -3334,13 +3113,13 @@
         <!-- Submenu Sugestões de IA -->
         <div class="relative group/subai ctx-item">
             <div class="px-3 py-1.5 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center justify-between">
-                <span class="flex items-center space-x-2"><i class="fa-solid fa-wand-magic-sparkles text-cyan-400 w-4"></i><span>Sugestões de IA</span></span>
+                <span class="flex items-center space-x-2"><i class="fa-solid fa-wand-magic-sparkles text-[#C9A227] w-4"></i><span>Sugestões de IA</span></span>
                 <i class="fa-solid fa-chevron-right text-[10px] text-[var(--text-muted)]"></i>
             </div>
             <!-- Submenu dropdown -->
-            <div class="hidden group-hover/subai:block absolute left-full top-0 ml-0.5 w-56 bg-[#181A20] border border-[var(--border)] rounded-lg shadow-2xl py-1 text-xs">
-                <div id="menuBtnSilenceCut" onclick="trimSilenceOnClip(); closeClipContextMenu();" class="px-3 py-1.5 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center space-x-2 text-cyan-300">
-                    <i class="fa-solid fa-bolt text-cyan-400 w-4"></i><span>Recortar Pausas e Silêncios</span>
+            <div class="hidden group-hover/subai:block absolute left-full top-0 ml-0.5 w-56 bg-[#1C1C1E] border border-[var(--border)] rounded-lg shadow-2xl py-1 text-xs">
+                <div id="menuBtnSilenceCut" onclick="trimSilenceOnClip(); closeClipContextMenu();" class="px-3 py-1.5 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center space-x-2 text-[#D4AF37]">
+                    <i class="fa-solid fa-bolt text-[#C9A227] w-4"></i><span>Recortar Pausas e Silêncios</span>
                 </div>
             </div>
         </div>
@@ -4215,7 +3994,7 @@
 
             if (clips.length === 0) {
                 container.innerHTML = `
-                    <span class="flex items-center truncate"><i class="fa-solid fa-film mr-2 text-cyan-300"></i><span id="mobileTrackLabel">Toque em + para adicionar vídeo</span></span>
+                    <span class="flex items-center truncate"><i class="fa-solid fa-film mr-2 text-[#D4AF37]"></i><span id="mobileTrackLabel">Toque em + para adicionar vídeo</span></span>
                     <i class="fa-solid fa-plus text-xs bg-white/20 rounded-full w-5 h-5 flex items-center justify-center shrink-0" onclick="event.stopPropagation(); openMobileMediaSheet()"></i>
                 `;
                 return;
@@ -4227,15 +4006,15 @@
                 const dur = c.end - c.start;
                 const isSelected = (idx === selectedClipIndex);
                 const pct = Math.max(15, (dur / totalDur) * 100);
-                const icon = c.isImage ? 'fa-image text-pink-300' : 'fa-film text-cyan-300';
+                const icon = c.isImage ? 'fa-image text-pink-300' : 'fa-film text-[#D4AF37]';
                 
                 html += `
-                    <div onclick="event.stopPropagation(); selectClip(${idx})" style="flex: ${pct}; min-width: 60px;" class="h-full ${isSelected ? 'bg-indigo-600 border-2 border-white' : 'bg-blue-700 border border-blue-400/30'} rounded-[3px] px-2 flex items-center justify-between overflow-hidden cursor-pointer active:scale-98 transition">
+                    <div onclick="event.stopPropagation(); selectClip(${idx})" style="flex: ${pct}; min-width: 60px;" class="h-full ${isSelected ? 'bg-[#0F5C3F] border-2 border-white' : 'bg-[#0F5C3F] border border-[#C9A227]/30'} rounded-[3px] px-2 flex items-center justify-between overflow-hidden cursor-pointer active:scale-98 transition">
                         <span class="text-[10px] font-semibold text-white truncate flex items-center space-x-1">
                             <i class="fa-solid ${icon} text-[9px]"></i>
                             <span class="truncate">${c.label || 'Clipe'}</span>
                         </span>
-                        <span class="text-[9px] font-mono text-cyan-200 shrink-0 ml-1">${dur.toFixed(1)}s</span>
+                        <span class="text-[9px] font-mono text-[#E3C565] shrink-0 ml-1">${dur.toFixed(1)}s</span>
                     </div>
                 `;
             });
@@ -4277,12 +4056,12 @@ function renderTimelineClips() {
 
                 let statusIcons = '';
                 if (c.isMuted) statusIcons += '<i class="fa-solid fa-volume-xmark text-rose-400 mr-1" title="Mudo"></i>';
-                if (c.isFreeze) statusIcons += '<i class="fa-solid fa-snowflake text-blue-300 mr-1" title="Congelado"></i>';
+                if (c.isFreeze) statusIcons += '<i class="fa-solid fa-snowflake text-[#D4AF37] mr-1" title="Congelado"></i>';
 
                 clipEl.innerHTML = `
                     ${handlesHtml}
                     <div class="truncate text-[10px] pl-2 pointer-events-none flex items-center space-x-1.5 font-medium">
-                        <i class="fa-solid fa-film text-cyan-300"></i>
+                        <i class="fa-solid fa-film text-[#D4AF37]"></i>
                         <span>${statusIcons}${c.label} (${dur.toFixed(1)}s)</span>
                     </div>
                 `;
@@ -4784,9 +4563,9 @@ function renderTimelineClips() {
                 const startStr = formatTimeWithMs(seg.start);
                 const endStr = formatTimeWithMs(seg.end);
                 html += `
-                    <div id="captionCard_${seg.id}" class="caption-segment-card bg-[var(--bg-base)] hover:bg-[var(--bg-hover)] border border-[var(--border)] hover:border-cyan-500/50 p-2 rounded-[var(--radius-sm)] space-y-1.5 transition">
+                    <div id="captionCard_${seg.id}" class="caption-segment-card bg-[var(--bg-base)] hover:bg-[var(--bg-hover)] border border-[var(--border)] hover:border-[#C9A227]/50 p-2 rounded-[var(--radius-sm)] space-y-1.5 transition">
                         <div class="flex items-center justify-between text-[10px] font-mono">
-                            <button type="button" onclick="seekToCaption('${seg.id}')" class="px-1.5 py-0.5 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 flex items-center space-x-1 font-semibold transition" title="Ir para este ponto do vídeo">
+                            <button type="button" onclick="seekToCaption('${seg.id}')" class="px-1.5 py-0.5 rounded bg-[#0F5C3F]/10 hover:bg-[#0F5C3F]/20 text-[#C9A227] flex items-center space-x-1 font-semibold transition" title="Ir para este ponto do vídeo">
                                 <i class="fa-solid fa-play text-[8px]"></i>
                                 <span>${startStr} - ${endStr}</span>
                             </button>
@@ -4797,7 +4576,7 @@ function renderTimelineClips() {
                             </div>
                         </div>
                         <div class="flex items-center space-x-1.5">
-                            <input type="text" value="${escapeCaptionHtml(seg.text)}" oninput="updateCaptionText('${seg.id}', this.value)" onfocus="seekToCaption('${seg.id}')" class="w-full bg-[var(--bg-elevated)] border border-[var(--border)] focus:border-cyan-400 rounded px-2 py-1 text-xs text-[var(--text-primary)] font-medium focus:outline-none focus:ring-1 focus:ring-cyan-400/40" placeholder="Texto da legenda...">
+                            <input type="text" value="${escapeCaptionHtml(seg.text)}" oninput="updateCaptionText('${seg.id}', this.value)" onfocus="seekToCaption('${seg.id}')" class="w-full bg-[var(--bg-elevated)] border border-[var(--border)] focus:border-[#C9A227] rounded px-2 py-1 text-xs text-[var(--text-primary)] font-medium focus:ring-1 focus:ring-[#C9A227]/40" placeholder="Texto da legenda...">
                         </div>
                     </div>
                 `;
@@ -4874,11 +4653,11 @@ function renderTimelineClips() {
             if (lastActiveCardId === segId) return;
             lastActiveCardId = segId;
             document.querySelectorAll('.caption-segment-card').forEach(c => {
-                c.classList.remove('border-cyan-400', 'bg-cyan-500/10', 'ring-1', 'ring-cyan-400/40');
+                c.classList.remove('border-[#C9A227]', 'bg-[#0F5C3F]/10', 'ring-1', 'ring-[#C9A227]/40');
             });
             const card = document.getElementById(`captionCard_${segId}`);
             if (card) {
-                card.classList.add('border-cyan-400', 'bg-cyan-500/10', 'ring-1', 'ring-cyan-400/40');
+                card.classList.add('border-[#C9A227]', 'bg-[#0F5C3F]/10', 'ring-1', 'ring-[#C9A227]/40');
                 const container = card.closest('#captionSegmentsList, #insCaptionSegmentsList');
                 if (container) {
                     const cardTop = card.offsetTop - container.offsetTop;
@@ -5012,7 +4791,7 @@ function renderTimelineClips() {
             } catch (err) {
                 showToast("Falha ao buscar do celular", true);
             } finally {
-                btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down text-cyan-400"></i> Puxar da Câmera';
+                btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down text-[#C9A227]"></i> Puxar da Câmera';
                 btn.disabled = false;
             }
         }
@@ -5257,7 +5036,7 @@ function setupPanelResizers() {
             const container = document.getElementById('dynamicTracksContainer');
             if (!container) return;
 
-            let icon = 'fa-film text-blue-400';
+            let icon = 'fa-film text-[#C9A227]';
             let label = `Vídeo ${dynamicTrackCount + 1}`;
             let trackClass = 'track-video-bg';
             let heightClass = 'h-10';
@@ -5480,7 +5259,7 @@ function setupPanelResizers() {
             items.forEach((item, idx) => {
                 const isVideo = item.type === 'video';
                 const isAudio = item.type === 'audio';
-                const icon = isVideo ? 'fa-film text-cyan-400' : (isAudio ? 'fa-music text-amber-400' : 'fa-image text-emerald-400');
+                const icon = isVideo ? 'fa-film text-[#C9A227]' : (isAudio ? 'fa-music text-amber-400' : 'fa-image text-emerald-400');
                 const durStr = item.duration > 0 ? formatTime(item.duration) : '';
                 const isChecked = selectedMediaIndices.has(idx);
 
@@ -5497,7 +5276,7 @@ function setupPanelResizers() {
                                 ${durStr ? `<span>• ${durStr}</span>` : ''}
                             </div>
                         </div>
-                        <button type="button" onclick="event.stopPropagation(); addMediaToTimelineByIndex(${idx})" class="w-6 h-6 rounded bg-cyan-500/10 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-400 flex items-center justify-center text-xs shrink-0 transition" title="Adicionar este clipe ao fim da timeline">
+                        <button type="button" onclick="event.stopPropagation(); addMediaToTimelineByIndex(${idx})" class="w-6 h-6 rounded bg-[#0F5C3F]/10 hover:bg-[#0F5C3F]/25 border border-[#C9A227]/30 text-[#C9A227] flex items-center justify-center text-xs shrink-0 transition" title="Adicionar este clipe ao fim da timeline">
                             <i class="fa-solid fa-plus"></i>
                         </button>
                         <button onclick="handleMediaItemClickByIndex(${idx})" title="Carregar no Editor" class="btn-icon w-6 h-6 text-xs text-[var(--text-muted)] hover:text-[var(--accent)] shrink-0">
@@ -5979,7 +5758,7 @@ function setupPanelResizers() {
 
             if (btnPreview) {
                 btnPreview.disabled = true;
-                btnPreview.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-cyan-400"></i> <span class="font-medium">Sintetizando...</span>';
+                btnPreview.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-[#C9A227]"></i> <span class="font-medium">Sintetizando...</span>';
             }
             if (btnAdd && andAddToTimeline) {
                 btnAdd.disabled = true;
@@ -6046,7 +5825,7 @@ function setupPanelResizers() {
             } finally {
                 if (btnPreview) {
                     btnPreview.disabled = false;
-                    btnPreview.innerHTML = '<i class="fa-solid fa-play text-cyan-400"></i> <span class="font-medium">Testar Áudio</span>';
+                    btnPreview.innerHTML = '<i class="fa-solid fa-play text-[#C9A227]"></i> <span class="font-medium">Testar Áudio</span>';
                 }
                 if (btnAdd) {
                     btnAdd.disabled = false;
@@ -6102,9 +5881,9 @@ function setupPanelResizers() {
             // 2. Render in trackAudio (Track 5) with timeline-clip classes
             if (trackAudio) {
                 trackAudio.innerHTML = `
-                    <div id="${newClip.id}" class="timeline-clip timeline-audio-clip h-6 bg-gradient-to-r from-emerald-600/30 to-cyan-600/30 border border-emerald-400/50 rounded-[var(--radius-sm)] flex items-center px-2 text-[10px] text-emerald-300 w-full justify-between shadow-xs cursor-pointer hover:border-cyan-400 transition" data-type="audio" title="Áudio Neural: ${voice}" onclick="selectClip(${clipIdx})" oncontextmenu="event.preventDefault(); event.stopPropagation(); selectClip(${clipIdx}); openClipContextMenu(event, ${clipIdx});">
+                    <div id="${newClip.id}" class="timeline-clip timeline-audio-clip h-6 bg-gradient-to-r from-emerald-600/30 to-[#0F5C3F]/30 border border-emerald-400/50 rounded-[var(--radius-sm)] flex items-center px-2 text-[10px] text-emerald-300 w-full justify-between shadow-xs cursor-pointer hover:border-[#C9A227] transition" data-type="audio" title="Áudio Neural: ${voice}" onclick="selectClip(${clipIdx})" oncontextmenu="event.preventDefault(); event.stopPropagation(); selectClip(${clipIdx}); openClipContextMenu(event, ${clipIdx});">
                         <div class="flex items-center space-x-1.5 truncate">
-                            <i class="fa-solid fa-wand-magic-sparkles text-cyan-400"></i>
+                            <i class="fa-solid fa-wand-magic-sparkles text-[#C9A227]"></i>
                             <span class="font-medium text-[var(--text-primary)]">TTS Neural (${voiceLabel})</span>
                             <span class="text-emerald-400/80 font-mono">(${durText})</span>
                         </div>
@@ -6335,11 +6114,18 @@ function setupPanelResizers() {
         }
 
         function setUIMode(mode) {
-            currentMode = 'desktop';
+            currentMode = (mode === 'mobile') ? 'mobile' : 'desktop';
+            document.body.classList.toggle('mode-mobile', currentMode === 'mobile');
+            document.body.classList.toggle('mode-desktop', currentMode === 'desktop');
             const desk = document.getElementById('desktopLayout');
+            const mob = document.getElementById('mobileLayout');
             if (desk) {
-                desk.style.display = 'flex';
-                desk.classList.remove('hidden');
+                desk.style.display = currentMode === 'desktop' ? 'flex' : 'none';
+                desk.classList.toggle('hidden', currentMode !== 'desktop');
+            }
+            if (mob) {
+                mob.style.display = currentMode === 'mobile' ? 'flex' : 'none';
+                mob.classList.toggle('hidden', currentMode !== 'mobile');
             }
         }
 
@@ -6488,10 +6274,10 @@ function setupPanelResizers() {
             let html = '';
             items.forEach((item, idx) => {
                 const isVideo = item.type === 'video';
-                const icon = isVideo ? 'fa-film text-cyan-400' : (item.type === 'audio' ? 'fa-music text-amber-400' : 'fa-image text-emerald-400');
+                const icon = isVideo ? 'fa-film text-[#C9A227]' : (item.type === 'audio' ? 'fa-music text-amber-400' : 'fa-image text-emerald-400');
                 const durStr = item.duration > 0 ? formatTime(item.duration) : '';
                 html += `
-                    <div class="p-2.5 bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--border)] active:border-cyan-400 rounded-[var(--radius-sm)] flex items-center space-x-2.5 transition">
+                    <div class="p-2.5 bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--border)] active:border-[#C9A227] rounded-[var(--radius-sm)] flex items-center space-x-2.5 transition">
                         <div onclick="handleMediaItemClickByIndex(${idx}); closeMobileMediaSheet()" class="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--bg-panel)] flex items-center justify-center shrink-0 cursor-pointer">
                             <i class="fa-solid ${icon} text-sm"></i>
                         </div>
@@ -6503,7 +6289,7 @@ function setupPanelResizers() {
                             </div>
                         </div>
                         <!-- Botão Aplicar Vídeo -->
-                        <button onclick="handleMediaItemClickByIndex(${idx}); closeMobileMediaSheet()" class="px-2.5 py-1.5 rounded-full bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500 hover:text-black text-xs font-bold shrink-0 transition" title="Usar este vídeo">
+                        <button onclick="handleMediaItemClickByIndex(${idx}); closeMobileMediaSheet()" class="px-2.5 py-1.5 rounded-full bg-[#0F5C3F]/20 text-[#C9A227] hover:bg-[#0F5C3F] hover:text-black text-xs font-bold shrink-0 transition" title="Usar este vídeo">
                             Usar
                         </button>
                         <!-- Botão Apagar Vídeo -->
@@ -6694,8 +6480,8 @@ function setupPanelResizers() {
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
             document.getElementById('toastMsg').innerText = msg;
-            document.getElementById('toastIcon').className = isError ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-cyan-400';
-            toast.style.borderColor = isError ? '#f43f5e' : 'var(--accent)';
+            document.getElementById('toastIcon').className = isError ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-[#C9A227]';
+            toast.style.borderColor = isError ? '#FF453A' : 'var(--accent)';
             toast.classList.remove('opacity-0');
             setTimeout(() => { toast.classList.add('opacity-0'); }, 2800);
         }
@@ -6721,8 +6507,8 @@ function setupPanelResizers() {
             if (mobGuides) mobGuides.classList.toggle('opacity-0', !isSafeAreaGuidesActive);
             const btn = document.getElementById('btnToggleSafeArea');
             if (btn) {
-                btn.classList.toggle('border-cyan-400', isSafeAreaGuidesActive);
-                btn.classList.toggle('bg-cyan-500/10', isSafeAreaGuidesActive);
+                btn.classList.toggle('border-[#C9A227]', isSafeAreaGuidesActive);
+                btn.classList.toggle('bg-[#0F5C3F]/10', isSafeAreaGuidesActive);
             }
             showToast(isSafeAreaGuidesActive ? "Guias de segurança ativadas" : "Guias de segurança desativadas");
         }
@@ -6909,7 +6695,7 @@ function setupPanelResizers() {
                     box.style.border = 'none';
                 } else if (styleKey === 'red_alert') {
                     box.style.color = '#FFFFFF';
-                    box.style.background = 'linear-gradient(135deg, #e11d48, #be123c)';
+                    box.style.background = 'linear-gradient(135deg, #FF453A, #FF453A)';
                     box.style.textShadow = '0 1px 3px rgba(0,0,0,0.5)';
                     box.style.border = 'none';
                 }
@@ -7146,7 +6932,7 @@ function setupPanelResizers() {
                 savedProjectsList.forEach(p => {
                     const isCurrent = p.id === currentProjectId;
                     const card = document.createElement('div');
-                    card.className = `p-3.5 rounded-xl border transition-all flex flex-col justify-between ${isCurrent ? 'bg-[var(--bg-elevated)] border-cyan-400/60 shadow-[0_0_16px_rgba(34,211,238,0.15)]' : 'bg-[var(--bg-panel)] border-[var(--border)] hover:border-[var(--border-hover)]'}`;
+                    card.className = `p-3.5 rounded-xl border transition-all flex flex-col justify-between ${isCurrent ? 'bg-[var(--bg-elevated)] border-[#C9A227]/60 shadow-[0_0_16px_rgba(34,211,238,0.15)]' : 'bg-[var(--bg-panel)] border-[var(--border)] hover:border-[var(--border-hover)]'}`;
 
                     card.innerHTML = `
                         <div>
@@ -7154,7 +6940,7 @@ function setupPanelResizers() {
                                 <div class="font-bold text-xs text-white truncate max-w-[200px]" title="${p.name}">
                                     ${p.name}
                                 </div>
-                                ${isCurrent ? '<span class="px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-bold text-[9px]">ATIVO</span>' : ''}
+                                ${isCurrent ? '<span class="px-1.5 py-0.2 rounded bg-[#0F5C3F]/20 text-[#D4AF37] font-bold text-[9px]">ATIVO</span>' : ''}
                             </div>
                             <div class="text-[10px] text-[var(--text-muted)] space-y-0.5 font-mono">
                                 <div>Mídia: <span class="text-[var(--text-secondary)]">${p.filename || 'Sem vídeo'}</span></div>
@@ -7533,11 +7319,11 @@ function setupPanelResizers() {
                             ? `<img src="${item.download_url}" class="w-full h-full object-cover" alt="${item.name}">`
                             : `<i class="${iconClass} text-2xl opacity-70 group-hover:scale-110 transition-transform"></i>`
                         }
-                        ${durStr ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.2 rounded bg-black/80 font-mono text-[9px] text-cyan-300 font-bold">${durStr}</span>` : ''}
+                        ${durStr ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.2 rounded bg-black/80 font-mono text-[9px] text-[#D4AF37] font-bold">${durStr}</span>` : ''}
                         
                         <!-- Hover Action Bar -->
                         <div class="action-overlay absolute inset-0 bg-black/75 flex items-center justify-center space-x-2">
-                            <button onclick="useMediaInStudio('${item.server_path.replace(/\\/g, '/')}', '${item.download_url}', '${item.name}', ${item.duration || 0})" class="px-2 py-1 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-[10px] transition" title="Abrir no Vídeo Studio">
+                            <button onclick="useMediaInStudio('${item.server_path.replace(/\\/g, '/')}', '${item.download_url}', '${item.name}', ${item.duration || 0})" class="px-2 py-1 rounded bg-[#0F5C3F] hover:bg-[#0F5C3F] text-black font-bold text-[10px] transition" title="Abrir no Vídeo Studio">
                                 <i class="fa-solid fa-film mr-1"></i> Usar
                             </button>
                             <button onclick="deleteMediaFromLibrary('${item.server_path.replace(/\\/g, '/')}', '${item.name}')" class="p-1 rounded bg-rose-600/80 hover:bg-rose-500 text-white text-[10px] transition" title="Excluir arquivo">
@@ -7848,7 +7634,7 @@ function setupPanelResizers() {
                                     <i class="fa-solid fa-download"></i>
                                     <span>Baixar Arquivo</span>
                                 </a>
-                                <button onclick="loadDownloadedVideoIntoEditor('${extractedMediaUrl}', '${extractedMediaUrl}', '${extractedFilename}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center space-x-1.5 transition active:scale-95 shadow">
+                                <button onclick="loadDownloadedVideoIntoEditor('${extractedMediaUrl}', '${extractedMediaUrl}', '${extractedFilename}')" class="px-3 py-1.5 rounded-lg bg-[#0F5C3F] hover:bg-[#0F5C3F] text-white font-bold text-xs flex items-center space-x-1.5 transition active:scale-95 shadow">
                                     <i class="fa-solid fa-play"></i>
                                     <span>Carregar no Editor</span>
                                 </button>
@@ -8231,7 +8017,7 @@ Story 4: Quer receber o material completo? Me manda uma mensagem no direct.`;
                     const dateStr = p.updated_at ? p.updated_at.split('T')[0] : 'Hoje';
                     const dur = p.duration ? `:${Math.floor(p.duration % 60).toString().padStart(2, '0')}` : ':30';
                     html += `
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#252932] border border-white/5 hover:border-white/20 transition cursor-pointer" onclick="openAndLoadProject('${p.id}')">
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#2C2C2E] border border-white/5 hover:border-white/20 transition cursor-pointer" onclick="openAndLoadProject('${p.id}')">
                             <div class="flex flex-col space-y-0.5 truncate pr-2">
                                 <span class="text-xs font-bold text-white/90 truncate">${p.name || 'Projeto Sem Nome'}</span>
                                 <div class="flex items-center space-x-2 text-[10px] text-white/50 font-mono">
@@ -8524,7 +8310,7 @@ Story 4: Quer receber o material completo? Me manda uma mensagem no direct.`;
                 html += `
                     <div id="reorderTile_${idx}" 
                          data-index="${idx}"
-                         class="inshot-reorder-tile relative w-16 h-20 rounded-xl overflow-hidden shrink-0 border-2 ${isSelected ? 'border-white ring-2 ring-white/50 shadow-2xl scale-105' : 'border-white/20 opacity-90'} bg-[#252830] select-none flex flex-col justify-between p-1.5 transition cursor-grab active:cursor-grabbing active:scale-95"
+                         class="inshot-reorder-tile relative w-16 h-20 rounded-xl overflow-hidden shrink-0 border-2 ${isSelected ? 'border-white ring-2 ring-white/50 shadow-2xl scale-105' : 'border-white/20 opacity-90'} bg-[#2C2C2E] select-none flex flex-col justify-between p-1.5 transition cursor-grab active:cursor-grabbing active:scale-95"
                          draggable="true">
                         
                         <!-- Top Index Badge & Type Icon -->
@@ -8633,16 +8419,16 @@ Story 4: Quer receber o material completo? Me manda uma mensagem no direct.`;
 
                 tile.addEventListener('dragover', (e) => {
                     e.preventDefault();
-                    tile.classList.add('ring-2', 'ring-cyan-400');
+                    tile.classList.add('ring-2', 'ring-[#C9A227]');
                 });
 
                 tile.addEventListener('dragleave', () => {
-                    tile.classList.remove('ring-2', 'ring-cyan-400');
+                    tile.classList.remove('ring-2', 'ring-[#C9A227]');
                 });
 
                 tile.addEventListener('drop', (e) => {
                     e.preventDefault();
-                    tile.classList.remove('ring-2', 'ring-cyan-400');
+                    tile.classList.remove('ring-2', 'ring-[#C9A227]');
                     const srcIdx = parseInt(e.dataTransfer.getData('text/plain'), 10);
                     if (!isNaN(srcIdx) && srcIdx !== idx) {
                         swapClips(srcIdx, idx);
@@ -8738,7 +8524,7 @@ Story 4: Quer receber o material completo? Me manda uma mensagem no direct.`;
 
             if (clips.length === 0) {
                 stripContainer.innerHTML = `
-                    <div class="h-10 bg-[#333333] border border-white/20 rounded flex items-center px-3 text-xs text-white/90 font-medium truncate min-w-[200px] shadow-inner" onclick="openInShotAddPopup()">
+                    <div class="h-10 bg-[#3A3A3C] border border-white/20 rounded flex items-center px-3 text-xs text-white/90 font-medium truncate min-w-[200px] shadow-inner" onclick="openInShotAddPopup()">
                         <i class="fa-solid fa-film mr-2 text-amber-400 text-xs"></i>
                         <span>Toque no [+] para adicionar vídeo</span>
                     </div>
@@ -8754,7 +8540,7 @@ Story 4: Quer receber o material completo? Me manda uma mensagem no direct.`;
                 const isBlank = c.isBlank || (!c.url && !c.path);
 
                 html += `
-                    <div id="mobClipElem_${idx}" class="h-12 rounded-lg relative overflow-hidden flex items-center select-none shrink-0 transition-transform ${isSelected ? 'border-2 border-white shadow-[0_0_12px_rgba(255,255,255,0.4)] ring-1 ring-black' : 'border border-white/20 opacity-85'} ${isBlank ? 'bg-black/90' : 'bg-[#2D313A]'}" style="width: ${widthPx}px;" onclick="selectMobileClip(${idx})">
+                    <div id="mobClipElem_${idx}" class="h-12 rounded-lg relative overflow-hidden flex items-center select-none shrink-0 transition-transform ${isSelected ? 'border-2 border-white shadow-[0_0_12px_rgba(255,255,255,0.4)] ring-1 ring-black' : 'border border-white/20 opacity-85'} ${isBlank ? 'bg-black/90' : 'bg-[#3A3A3C]'}" style="width: ${widthPx}px;" onclick="selectMobileClip(${idx})">
                         
                         <!-- Filmstrip Pattern / Real Thumbnail Image -->
                         <div class="absolute inset-0 pointer-events-none overflow-hidden">
@@ -9096,7 +8882,7 @@ Salve este vídeo e compartilhe com quem busca resultados de elite.`;
             const rawData = buffer.getChannelData(0);
             const step = Math.ceil(rawData.length / canvas.width);
             const amp = canvas.height / 2;
-            ctx.fillStyle = '#f59e0b';
+            ctx.fillStyle = '#FF9F0A';
             for (let i = 0; i < canvas.width; i++) {
                 let min = 1.0;
                 let max = -1.0;
@@ -9214,7 +9000,7 @@ Salve este vídeo e compartilhe com quem busca resultados de elite.`;
     <!-- MODAL: TRANSCREVER COM IA (CLIPCHAMP BENCHMARK)                -->
     <!-- ============================================================== -->
     <div id="aiTranscribeModal" class="fixed inset-0 modal-backdrop z-[9999] hidden flex items-center justify-center p-4 select-none">
-        <div class="bg-[#1A1D24] border border-[var(--border)] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-scaleIn">
+        <div class="bg-[#2C2C2E] border border-[var(--border)] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-scaleIn">
             <!-- Modal Header -->
             <div class="px-6 pt-6 pb-2">
                 <div class="flex items-center justify-between">
@@ -9224,7 +9010,7 @@ Salve este vídeo e compartilhe com quem busca resultados de elite.`;
                     <button onclick="closeAiTranscribeModal()" class="w-7 h-7 rounded-full bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-white flex items-center justify-center text-xs transition">✕</button>
                 </div>
                 <p class="text-xs text-[var(--text-secondary)] mt-2 leading-relaxed">
-                    Habilite legendas automáticas de forma rápida e fácil, localize destaques e remova silêncios e palavras de preenchimento de sua mídia. <a href="javascript:void(0)" class="text-indigo-400 hover:underline">Saiba mais</a>
+                    Habilite legendas automáticas de forma rápida e fácil, localize destaques e remova silêncios e palavras de preenchimento de sua mídia. <a href="javascript:void(0)" class="text-[#C9A227] hover:underline">Saiba mais</a>
                 </p>
             </div>
 
@@ -9232,7 +9018,7 @@ Salve este vídeo e compartilhe com quem busca resultados de elite.`;
             <div class="p-6 space-y-4">
                 <div>
                     <label class="label-caps block mb-1.5 text-xs">Selecione qual idioma será usado em todo o seu projeto:</label>
-                    <select id="transcribeLangSelect" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none">
+                    <select id="transcribeLangSelect" class="w-full bg-[var(--bg-base)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs text-white focus:border-[#C9A227]">
                         <option value="pt" selected>Português (Brasil)</option>
                         <option value="en">Inglês (Estados Unidos)</option>
                         <option value="es">Espanhol</option>
@@ -9242,13 +9028,13 @@ Salve este vídeo e compartilhe com quem busca resultados de elite.`;
 
                 <div class="space-y-2.5 pt-1">
                     <label class="flex items-center space-x-2.5 text-xs text-[var(--text-secondary)] cursor-pointer">
-                        <input type="checkbox" id="chkFilterProfanity" class="w-4 h-4 rounded bg-[var(--bg-elevated)] border-[var(--border)] text-indigo-500 focus:ring-0">
+                        <input type="checkbox" id="chkFilterProfanity" class="w-4 h-4 rounded bg-[var(--bg-elevated)] border-[var(--border)] text-[#C9A227] focus:ring-0">
                         <span>Filtrar palavrões e linguagem ofensiva</span>
                         <i class="fa-regular fa-circle-question text-[10px] text-[var(--text-muted)] ml-0.5"></i>
                     </label>
 
                     <label class="flex items-center space-x-2.5 text-xs text-white cursor-pointer">
-                        <input type="checkbox" id="chkShowSubsOnVideo" checked class="w-4 h-4 rounded bg-[var(--bg-elevated)] border-[var(--border)] text-indigo-500 focus:ring-0">
+                        <input type="checkbox" id="chkShowSubsOnVideo" checked class="w-4 h-4 rounded bg-[var(--bg-elevated)] border-[var(--border)] text-[#C9A227] focus:ring-0">
                         <span>Mostrar legendas no vídeo</span>
                         <i class="fa-regular fa-circle-question text-[10px] text-[var(--text-muted)] ml-0.5"></i>
                     </label>
@@ -9256,11 +9042,11 @@ Salve este vídeo e compartilhe com quem busca resultados de elite.`;
             </div>
 
             <!-- Modal Footer -->
-            <div class="px-6 py-4 bg-[#14161B] border-t border-[var(--border)] flex items-center justify-end space-x-3">
+            <div class="px-6 py-4 bg-[#1C1C1E] border-t border-[var(--border)] flex items-center justify-end space-x-3">
                 <button type="button" onclick="closeAiTranscribeModal()" class="px-4 py-2 rounded-xl bg-transparent hover:bg-[var(--bg-hover)] text-xs font-semibold text-[var(--text-secondary)] hover:text-white transition">
                     Cancelar
                 </button>
-                <button type="button" onclick="executeAiTranscribe()" id="btnConfirmTranscribe" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-lg transition active:scale-95 flex items-center space-x-2">
+                <button type="button" onclick="executeAiTranscribe()" id="btnConfirmTranscribe" class="px-5 py-2 rounded-xl bg-[#0F5C3F] hover:bg-[#1A7A52] text-xs font-bold text-white shadow-lg transition active:scale-95 flex items-center space-x-2">
                     <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
                     <span>Transcrever mídia</span>
                 </button>
