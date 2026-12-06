@@ -4,6 +4,27 @@ temp_*
 *.log
 .DS_Store
 
+# Segredos e ambiente local — nunca commitar
+.env
+.env.*
+*.keystore
+*.jks
+release.keystore
+.venv/
+venv/
+node_modules/
+
+# Mídia gerada / uploads (conteúdo do usuário, não código)
+uploads/
+*.mp4
+*.mp3
+*.srt
+*.ass
+*.wav
+*.mov
+*.mkv
+*.webm
+
 # Gradle & Android
 .gradle/
 build/
