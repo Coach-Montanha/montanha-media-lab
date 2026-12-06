@@ -287,7 +287,10 @@ class TestM1EmpiricalChallenger(unittest.TestCase):
         Case B: 3.0s Pure Silence (100% silence)
         Case C: Alternating Tone (1s) - Silence (1.5s) - Tone (1.5s) - Silence (1.0s) - Tone (1.0s) = 6.0s
         """
-        temp_dir = tempfile.gettempdir()
+        # Os WAVs sintéticos vão para DOWNLOADS_DIR (diretório de mídia
+        # permitido): desde fix/seguranca-servidor-p0, /api/detect-silence só
+        # aceita arquivos dentro dos diretórios de mídia — /tmp é recusado.
+        temp_dir = str(server.DOWNLOADS_DIR)
         sample_rate = 16000
 
         def _write_wav(filename, tone_intervals, total_duration):

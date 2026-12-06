@@ -76,6 +76,22 @@ python server.py
 
 ---
 
+## 🔒 Segurança do servidor local (`server.py`)
+
+- **Bind padrão é só localhost (`127.0.0.1`).** O servidor não fica mais exposto na rede Wi-Fi por padrão. Para expor na LAN, rode com `MONTANHA_HOST=0.0.0.0` — e nesse caso defina um token (abaixo).
+- **Token para rotas que alteram estado.** `POST /api/*` mutantes (upload, download, TTS, export, projetos, apagar mídia) e `GET /api/adb-camera` exigem o header `X-MONTANHA-TOKEN`:
+  - Se `MONTANHA_TOKEN` estiver definido, ele é exigido de **todos** os clientes. Defina um valor forte: `MONTANHA_TOKEN=um-segredo-forte python server.py`.
+  - Se não estiver definido, o servidor gera um token efêmero a cada boot, imprime no log e só o exige de clientes fora do localhost — o front local, servido na mesma origem, funciona sem configuração.
+  - O front local recebe o token como cookie HttpOnly (`SameSite=Lax`) ao carregar a página, então continua funcionando mesmo com `MONTANHA_TOKEN` definido. Clientes externos (ex.: APK apontando para o PC na LAN) devem enviar o header: `curl -H "X-MONTANHA-TOKEN: <token>" ...`.
+  - Requisições vindas de outro site (Origin/Referer diferente de localhost) são recusadas com 403, mesmo com token válido — proteção contra CSRF.
+- **CORS restrito.** Só `localhost` / `127.0.0.1` por padrão; origens extras só via `MONTANHA_CORS_ORIGINS=http://192.168.0.10:8080,...`.
+- **Arquivos servidos/apagados só dentro de `Downloads`, `uploads/` e `exports/`** (allowlist). IDs de projeto só aceitam letras, números, `_` e `-`.
+- **Download só de TikTok, Instagram e YouTube** (e CDNs deles); hosts e IPs privados são bloqueados e falha do yt-dlp retorna erro honesto, sem baixar a página como `.mp4`.
+- **Upload limitado** a 500 MB por padrão (`MONTANHA_MAX_UPLOAD_MB=...`) e só a extensões de mídia; arquivo com nome repetido é renomeado, nunca sobrescrito.
+- **Assinatura do APK (CI):** o workflow usa um keystore estável via GitHub Secrets — cadastre em **Settings > Secrets and variables > Actions**: `ANDROID_KEYSTORE_BASE64` (keystore em base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Sem os secrets, o job de assinatura falha de propósito (não gera keystore novo). Gere o keystore **uma vez** localmente, guarde backup fora do repo e **nunca** commite o arquivo.
+
+---
+
 ## ☁️ Deploy na Vercel (1 Clique)
 
 1. Faça o fork ou envie este repositório para o seu **GitHub**.
