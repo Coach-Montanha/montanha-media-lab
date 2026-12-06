@@ -33,6 +33,9 @@ import java.net.URL
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 import com.tharunbirla.librecuts.utils.PersistentVaultManager
@@ -523,6 +526,16 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
+    private companion object {
+        // Página de erro do Studio (fundo preto Montanha, botão Recarregar dourado)
+        const val STUDIO_ERROR_HTML = "<html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>" +
+            "<body style=\"background:#000000;color:#F5F5F7;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;padding:24px;\">" +
+            "<h2 style=\"color:#C9A227;\">Não foi possível carregar o Studio</h2>" +
+            "<p style=\"color:#A1A1A6;\">Verifique o aplicativo e tente novamente.</p>" +
+            "<button onclick=\"window.location.href='file:///android_asset/studio/index.html'\" style=\"background:#C9A227;color:#000000;border:none;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:600;min-height:48px;\">Recarregar</button>" +
+            "</body></html>"
+    }
+
     private var isStudioLoaded = false
     private var pendingStudioTab: String? = null
 
@@ -540,7 +553,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadStudioIfNeeded() {
         if (!isStudioLoaded) {
             binding.webViewStudio.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            binding.layoutStudioContent.setBackgroundColor(android.graphics.Color.parseColor("#0B0C0E"))
+            binding.layoutStudioContent.setBackgroundColor(android.graphics.Color.parseColor("#000000"))
             binding.webViewStudio.settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
@@ -550,6 +563,9 @@ class MainActivity : AppCompatActivity() {
                 allowUniversalAccessFromFileURLs = true
                 mediaPlaybackRequiresUserGesture = false
                 databaseEnabled = true
+                useWideViewPort = true
+                loadWithOverviewMode = true
+                builtInZoomControls = false
             }
 
             nativeTtsEngine = TextToSpeech(this@MainActivity) { status ->
@@ -724,6 +740,19 @@ class MainActivity : AppCompatActivity() {
                             null
                         )
                         pendingStudioTab = null
+                    }
+                }
+
+                // Tela de erro no lugar da tela preta quando o Studio não carrega
+                override fun onReceivedError(view: android.webkit.WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                    if (request?.isForMainFrame == true) {
+                        view?.loadDataWithBaseURL(null, STUDIO_ERROR_HTML, "text/html", "UTF-8", null)
+                    }
+                }
+
+                override fun onReceivedHttpError(view: android.webkit.WebView?, request: WebResourceRequest?, errorResponse: WebResourceResponse?) {
+                    if (request?.isForMainFrame == true) {
+                        view?.loadDataWithBaseURL(null, STUDIO_ERROR_HTML, "text/html", "UTF-8", null)
                     }
                 }
             }
