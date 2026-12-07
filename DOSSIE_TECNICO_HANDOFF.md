@@ -7,7 +7,7 @@
 - **Nome Oficial:** Montanha Media
 - **Diretório Local (Windows):** `C:\Users\Administrator\Documents\Projetos\montanha-media-lab\`
 - **Repositório GitHub:** `https://github.com/Coach-Montanha/montanha-media-lab.git` (ou legado: `montanha-studio.git`)
-- **Deploy Nuvem:** Pronto para Vercel via `vercel.json` e `api/index.py` (Python Serverless + Static Edge).
+- **Execução:** local-only (Windows, Termux/Android ou VPS). Não há deploy em nuvem serverless — o antigo stub de API e a config de deploy serverless foram removidos (o stub sempre devolvia sucesso sem processar nada).
 - **Diretiva Mestre:** `/eco` (Ultra-eficiência, zero tokens desperdiçados, blindagem térmica e simplicidade cirúrgica).
 - **Design System:** Apple Human Interface Guidelines (Onyx Dark Mode, Frosted Glass `backdrop-filter: blur(25px)`, iOS Segmented Control, botões `#2997ff` com haptics).
 
@@ -65,12 +65,9 @@ montanha-media-lab/
 │   ├── favicon.ico         # Fallback ICO
 │   ├── apple-touch-icon.png# Ícone para tela de início
 │   └── manifest.json       # Manifesto PWA
-├── api/                    # Serverless Functions (Deploy Vercel)
-│   └── index.py            # Gateway de API Python Edge
 ├── app/                    # App Android (Gradle)
 │   └── src/main/java/.../MainActivity.kt  # WebView nativa
 ├── server.py               # Backend local Python para Termux (Porta 8080)
-├── vercel.json             # Roteamento e build serverless para a Vercel
 ├── package.json            # Metadados do projeto
 └── README.md               # Documentação técnica completa
 ```
