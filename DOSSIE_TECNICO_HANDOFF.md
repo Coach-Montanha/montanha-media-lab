@@ -67,10 +67,8 @@ montanha-media-lab/
 │   └── manifest.json       # Manifesto PWA
 ├── api/                    # Serverless Functions (Deploy Vercel)
 │   └── index.py            # Gateway de API Python Edge
-├── android/                # Código-fonte e build do APK nativo
-│   ├── MainActivity.java   # WebView nativa com FileChooser para a Galeria
-│   ├── AndroidManifest.xml # TargetSdk 34 + usesCleartextTraffic="true"
-│   └── gerar_apk.sh        # Script de compilação autônoma via Termux
+├── app/                    # App Android (Gradle)
+│   └── src/main/java/.../MainActivity.kt  # WebView nativa
 ├── server.py               # Backend local Python para Termux (Porta 8080)
 ├── vercel.json             # Roteamento e build serverless para a Vercel
 ├── package.json            # Metadados do projeto
