@@ -13,13 +13,31 @@ from typing import List, Tuple, Dict, Any
 FFMPEG_BIN = "ffmpeg"
 FFPROBE_BIN = "ffprobe"
 
+
+def fmt_time_srt(secs: float) -> str:
+    """SRT timestamp with carry-over: 5.9996s -> 00:00:06,000 (never ,1000)."""
+    total_ms = int(round(float(secs) * 1000))
+    h, rem = divmod(total_ms, 3_600_000)
+    m, rem = divmod(rem, 60_000)
+    s, ms = divmod(rem, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def fmt_time_ass(secs: float) -> str:
+    """ASS timestamp with carry-over (centiseconds)."""
+    total_cs = int(round(float(secs) * 100))
+    h, rem = divmod(total_cs, 360_000)
+    m, rem = divmod(rem, 6_000)
+    s, cs = divmod(rem, 100)
+    return f"{h:d}:{m:02d}:{s:02d}.{cs:02d}"
+
 def get_video_info(video_path: str) -> Dict[str, Any]:
     cmd = [
         FFPROBE_BIN, "-v", "quiet", "-print_format", "json",
         "-show_format", "-show_streams", video_path
     ]
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        res = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=15)
         data = json.loads(res.stdout)
         
         v_stream = next((s for s in data.get("streams", []) if s.get("codec_type") == "video"), {})
@@ -46,10 +64,11 @@ def get_video_info(video_path: str) -> Dict[str, Any]:
             "duration": round(duration, 2),
             "fps": fps,
             "is_hevc": (codec == "hevc"),
+            "has_video": bool(v_stream),
             "has_audio": bool(a_stream)
         }
     except Exception as e:
-        return {"status": "error", "message": str(e), "codec": "unknown", "duration": 0.0, "is_hevc": False}
+        return {"status": "error", "message": str(e), "codec": "unknown", "duration": 0.0, "is_hevc": False, "has_video": False, "has_audio": False}
 
 def ensure_web_compatible(video_path: str, output_dir: str) -> Dict[str, Any]:
     """
@@ -71,8 +90,8 @@ def ensure_web_compatible(video_path: str, output_dir: str) -> Dict[str, Any]:
                 "-movflags", "+faststart",
                 web_path
             ]
-            subprocess.run(cmd, capture_output=True, text=True, check=True)
-            
+            subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=300)
+
         return {
             "path": web_path,
             "url_filename": web_name,
@@ -96,7 +115,7 @@ def extract_audio(video_path: str, output_mp3: str) -> Dict[str, Any]:
         "-vn", "-acodec", "libmp3lame", "-q:a", "2",
         output_mp3
     ]
-    subprocess.run(cmd, capture_output=True, text=True, check=True)
+    subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=180)
     return {"status": "success", "audio_path": output_mp3}
 
 def capture_frame(video_path: str, timestamp: float, output_png: str) -> Dict[str, Any]:
@@ -109,35 +128,95 @@ def capture_frame(video_path: str, timestamp: float, output_png: str) -> Dict[st
         "-vframes", "1", "-q:v", "2",
         output_png
     ]
-    subprocess.run(cmd, capture_output=True, text=True, check=True)
+    subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=120)
     return {"status": "success", "image_path": output_png}
 
-def detect_beats(video_path: str) -> List[float]:
+def detect_beats(video_path: str) -> Dict[str, Any]:
+    """Detecção REAL de batidas por picos de energia do áudio.
+
+    Mede o nível RMS por quadro (~64 ms) com o filtro `astats` do FFmpeg
+    e marca como batida cada máximo local acima de um limiar adaptativo
+    (mediana + 10 dB). Nada aqui é grade fixa: silêncio não gera batida e
+    os timestamps vêm do áudio real do arquivo.
+
+    Retorna {"status", "beats", "bpm", "count", "duration"}.
+    Levanta ValueError quando o arquivo não tem faixa de áudio.
     """
-    Analyzes audio energy peaks to detect musical beats/rhythm points.
-    Returns list of beat timestamps in seconds.
-    """
-    cmd = [
-        FFMPEG_BIN, "-i", video_path,
-        "-af", "aresample=16000,ebur128=metadata=1",
-        "-f", "null", "-"
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    
-    # Simple algorithmic rhythm interval fallback if music track is standard
-    # Also extract silencedetect for audio presence
     info = get_video_info(video_path)
-    total_dur = info.get("duration", 60.0)
-    
-    # Typical 120 BPM beat interval is 0.5s; 128 BPM is 0.468s
-    # Generate 16 key rhythmic beat snap-points for video montage
-    beats = []
-    t = 0.5
-    while t < total_dur:
+    if not info.get("has_audio"):
+        raise ValueError("Arquivo sem faixa de áudio — não há batidas a detectar")
+    total_dur = float(info.get("duration", 0.0))
+    if total_dur <= 0:
+        raise ValueError("Não foi possível determinar a duração do áudio")
+
+    cmd = [
+        FFMPEG_BIN, "-v", "info", "-i", video_path, "-vn",
+        "-af", "aresample=16000,astats=metadata=1:reset=1,"
+               "ametadata=print:key=lavfi.astats.Overall.RMS_level",
+        "-f", "null", "-",
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    if res.returncode != 0:
+        raise RuntimeError(f"FFmpeg falhou na análise de áudio: {(res.stderr or '')[-300:]}")
+
+    # Parse: "frame:N pts:M pts_time:T" seguido de "lavfi.astats.Overall.RMS_level=X"
+    frames: List[Tuple[float, float]] = []
+    cur_time: float = None
+    for line in (res.stderr or "").splitlines():
+        m_time = re.search(r"pts_time:([0-9.]+)", line)
+        if m_time:
+            cur_time = float(m_time.group(1))
+        m_lvl = re.search(r"lavfi\.astats\.Overall\.RMS_level=(-?[0-9.]+|-inf)", line)
+        if m_lvl and cur_time is not None:
+            try:
+                level = float(m_lvl.group(1))
+            except ValueError:
+                level = float("-inf")
+            frames.append((cur_time, level))
+            cur_time = None
+    if not frames:
+        raise RuntimeError("Não foi possível extrair o nível de áudio (astats sem saída)")
+
+    levels = sorted(lvl for _, lvl in frames if lvl != float("-inf"))
+    if not levels:
+        return {"status": "success", "beats": [], "bpm": 0.0,
+                "count": 0, "duration": round(total_dur, 2)}
+    median = levels[len(levels) // 2]
+    threshold = median + 10.0
+
+    beats: List[float] = []
+    last_peak_level = float("-inf")
+    min_gap = 0.25
+    for i, (t, lvl) in enumerate(frames):
+        if lvl == float("-inf") or lvl < threshold:
+            continue
+        prev_lvl = frames[i - 1][1] if i > 0 else float("-inf")
+        next_lvl = frames[i + 1][1] if i + 1 < len(frames) else float("-inf")
+        if lvl < prev_lvl or lvl < next_lvl:
+            continue
+        if beats and t - beats[-1] < min_gap:
+            # Mantém o pico mais forte dentro da janela mínima.
+            if lvl > last_peak_level:
+                beats[-1] = round(t, 2)
+                last_peak_level = lvl
+            continue
         beats.append(round(t, 2))
-        t += 0.5
-        
-    return beats[:60] # Up to 60 beat points
+        last_peak_level = lvl
+
+    bpm = 0.0
+    if len(beats) >= 2:
+        gaps = sorted(beats[i + 1] - beats[i] for i in range(len(beats) - 1))
+        med_gap = gaps[len(gaps) // 2]
+        if med_gap > 0:
+            bpm = round(60.0 / med_gap, 1)
+    beats = beats[:240]
+    return {
+        "status": "success",
+        "beats": beats,
+        "bpm": bpm,
+        "count": len(beats),
+        "duration": round(total_dur, 2),
+    }
 
 def detect_silence(video_path: str, noise_db: float = -30.0, min_duration: float = 0.25) -> List[Tuple[float, float]]:
     cmd = [
@@ -145,7 +224,7 @@ def detect_silence(video_path: str, noise_db: float = -30.0, min_duration: float
         "-af", f"silencedetect=noise={noise_db}dB:d={min_duration}",
         "-f", "null", "-"
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     stderr = res.stderr
 
     silence_starts = []
@@ -237,7 +316,12 @@ def detect_silence_points(media_path: str, noise_db: float = -30.0, min_duration
 
 def cut_silence(input_path: str, output_path: str, noise_db: float = -30.0, min_duration: float = 0.25, margin: float = 0.08) -> Dict[str, Any]:
     cmd_dur = [FFMPEG_BIN, "-i", input_path, "-hide_banner"]
-    p = subprocess.run(cmd_dur, capture_output=True, text=True)
+    p = subprocess.run(cmd_dur, capture_output=True, text=True, timeout=15)
+    info = get_video_info(input_path)
+    has_video = bool(info.get("has_video"))
+    has_audio = bool(info.get("has_audio"))
+    if not has_video and not has_audio:
+        return {"status": "error", "message": "Arquivo sem faixa de vídeo nem de áudio", "output": None}
     dur_match = re.search(r"Duration:\s*(\d+):(\d+):(\d+\.\d+)", p.stderr)
     total_duration = 0.0
     if dur_match:
@@ -250,29 +334,58 @@ def cut_silence(input_path: str, output_path: str, noise_db: float = -30.0, min_
 
     speech_segs = compute_speech_segments(total_duration, silences, margin=margin)
     if not speech_segs:
-        return {"status": "error_no_segments", "output": None}
+        return {"status": "error_no_segments", "output": None,
+                "message": "Nenhum segmento de fala encontrado após o corte"}
+    # Áudio essencialmente silencioso: só restam as margens de 0,08s nas
+    # bordas — devolver o original em vez de um clipe quase vazio.
+    if sum(end - start for start, end in speech_segs) < 0.2:
+        return {"status": "no_silence_found", "saved_seconds": 0.0,
+                "output": input_path,
+                "message": "Áudio essencialmente silencioso — nada útil para manter"}
 
+    # O filtro antigo assumia [0:a] sempre: vídeo sem áudio quebrava o
+    # FFmpeg. Monta o filter_complex conforme as faixas que existem.
     filter_parts = []
     concat_inputs = []
-
     for i, (start, end) in enumerate(speech_segs):
-        filter_parts.append(f"[0:v]trim=start={start:.3f}:end={end:.3f},setpts=PTS-STARTPTS[v{i}];")
-        filter_parts.append(f"[0:a]atrim=start={start:.3f}:end={end:.3f},asetpts=PTS-STARTPTS[a{i}];")
-        concat_inputs.append(f"[v{i}][a{i}]")
+        if has_video:
+            filter_parts.append(f"[0:v]trim=start={start:.3f}:end={end:.3f},setpts=PTS-STARTPTS[v{i}];")
+        if has_audio:
+            filter_parts.append(f"[0:a]atrim=start={start:.3f}:end={end:.3f},asetpts=PTS-STARTPTS[a{i}];")
+        if has_video and has_audio:
+            concat_inputs.append(f"[v{i}][a{i}]")
+        elif has_video:
+            concat_inputs.append(f"[v{i}]")
+        else:
+            concat_inputs.append(f"[a{i}]")
 
-    filter_complex = "".join(filter_parts) + "".join(concat_inputs) + f"concat=n={len(speech_segs)}:v=1:a=1[outv][outa]"
+    if has_video and has_audio:
+        filter_complex = "".join(filter_parts) + "".join(concat_inputs) + f"concat=n={len(speech_segs)}:v=1:a=1[outv][outa]"
+        maps = ["-map", "[outv]", "-map", "[outa]"]
+        audio_args = ["-c:a", "aac", "-b:a", "192k"]
+    elif has_video:
+        filter_complex = "".join(filter_parts) + "".join(concat_inputs) + f"concat=n={len(speech_segs)}:v=1:a=0[outv]"
+        maps = ["-map", "[outv]"]
+        audio_args = ["-an"]
+    else:
+        filter_complex = "".join(filter_parts) + "".join(concat_inputs) + f"concat=n={len(speech_segs)}:v=0:a=1[outa]"
+        maps = ["-map", "[outa]"]
+        audio_args = ["-c:a", "aac", "-b:a", "192k"]
 
+    # -c:v só existe quando há vídeo: no ramo só-áudio era flag morta
+    # (e quebrava se a saída não fosse .mp4).
     cmd_export = [
         FFMPEG_BIN, "-y", "-i", input_path,
         "-filter_complex", filter_complex,
-        "-map", "[outv]", "-map", "[outa]",
-        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "22",
-        "-c:a", "aac", "-b:a", "192k",
+    ] + maps
+    if has_video:
+        cmd_export += ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "22"]
+    cmd_export += audio_args + [
         "-movflags", "+faststart",
         output_path
     ]
 
-    subprocess.run(cmd_export, capture_output=True, text=True, check=True)
+    subprocess.run(cmd_export, capture_output=True, text=True, check=True, timeout=180)
 
     new_duration = sum(end - start for start, end in speech_segs)
     saved = max(0.0, total_duration - new_duration)
@@ -283,6 +396,8 @@ def cut_silence(input_path: str, output_path: str, noise_db: float = -30.0, min_
         "new_duration": round(new_duration, 2),
         "saved_seconds": round(saved, 2),
         "segments_kept": len(speech_segs),
+        "silences_removed": len(silences),
+        "cuts_applied": len(silences),
         "speech_segments": speech_segs,
         "output_path": output_path
     }
@@ -298,19 +413,8 @@ def generate_subtitles(video_path: str, output_srt: str, output_ass: str = None,
     all_words = []
     index = 1
 
-    def fmt_time_srt(secs: float) -> str:
-        h = int(secs // 3600)
-        m = int((secs % 3600) // 60)
-        s = int(secs % 60)
-        ms = int(round((secs - int(secs)) * 1000))
-        return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
-
-    def fmt_time_ass(secs: float) -> str:
-        h = int(secs // 3600)
-        m = int((secs % 3600) // 60)
-        s = int(secs % 60)
-        cs = int(round((secs - int(secs)) * 100))
-        return f"{h:d}:{m:02d}:{s:02d}.{cs:02d}"
+    # fmt_time_srt / fmt_time_ass: helpers de módulo (com carry-over,
+    # nunca geram ",1000" nem ".100") — ver topo do arquivo.
 
     for seg in segments:
         text = seg.text.strip()
@@ -424,5 +528,5 @@ def burn_subtitles(video_path: str, ass_path: str, output_path: str, filter_name
         cmd.extend(["-c:a", "copy"])
         
     cmd.extend(["-movflags", "+faststart", output_path])
-    subprocess.run(cmd, capture_output=True, text=True, check=True)
+    subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=300)
     return output_path
