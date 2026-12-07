@@ -615,95 +615,38 @@ class MainActivity : AppCompatActivity() {
                     }
                     lifecycleScope.launch(Dispatchers.IO) {
                         try {
-                            var directMediaUrl: String? = null
-                            var outputFilename = "social_media_${System.currentTimeMillis()}.${if (format == "audio") "mp3" else "mp4"}"
-
-                            // 1. Tentar resolver via servidor local (se ativo no dispositivo)
-                            try {
-                                val srvUrl = URL("http://127.0.0.1:4190/api/import-cloud-url")
-                                val conn = srvUrl.openConnection() as HttpURLConnection
-                                conn.connectTimeout = 1500
-                                conn.readTimeout = 60000
-                                conn.requestMethod = "POST"
-                                conn.doOutput = true
-                                conn.setRequestProperty("Content-Type", "application/json")
-                                val jsonBody = JSONObject().apply {
-                                    put("url", url)
-                                    put("formato", format)
-                                }
-                                conn.outputStream.write(jsonBody.toString().toByteArray())
-                                if (conn.responseCode == 200) {
-                                    val respText = conn.inputStream.bufferedReader().readText()
-                                    val respJson = JSONObject(respText)
-                                    if (respJson.optString("status") == "success") {
-                                        withContext(Dispatchers.Main) {
-                                            showToast("✓ Vídeo baixado localmente na pasta Downloads!")
-                                        }
-                                        return@launch
-                                    }
-                                }
-                            } catch (_: Exception) {}
-
-                            // 2. Resolver em segundo plano via endpoints diretos de extração (zero redirect para navegador)
-                            val endpoints = listOf(
-                                "https://cobalt-api.kwiatekm.pl/api/json",
-                                "https://api.cobalt.tools/api/json"
-                            )
-                            for (api in endpoints) {
-                                try {
-                                    val u = URL(api)
-                                    val conn = u.openConnection() as HttpURLConnection
-                                    conn.connectTimeout = 4000
-                                    conn.readTimeout = 20000
-                                    conn.requestMethod = "POST"
-                                    conn.doOutput = true
-                                    conn.setRequestProperty("Content-Type", "application/json")
-                                    conn.setRequestProperty("Accept", "application/json")
-                                    val payload = JSONObject().apply {
-                                        put("url", url)
-                                        put("downloadMode", if (format == "audio") "audio" else "auto")
-                                    }
-                                    conn.outputStream.write(payload.toString().toByteArray())
-                                    if (conn.responseCode == 200) {
-                                        val resp = JSONObject(conn.inputStream.bufferedReader().readText())
-                                        val fetchedUrl = resp.optString("url")
-                                        if (fetchedUrl.isNotEmpty()) {
-                                            directMediaUrl = fetchedUrl
-                                            resp.optString("filename").let { fn ->
-                                                if (fn.isNotEmpty()) outputFilename = fn
-                                            }
-                                            break
-                                        }
-                                    }
-                                } catch (_: Exception) {}
+                            // Resolver exclusivamente via servidor local (porta padrão 8080 no Android/Termux)
+                            val srvUrl = URL("http://127.0.0.1:8080/api/import-cloud-url")
+                            val conn = srvUrl.openConnection() as HttpURLConnection
+                            conn.connectTimeout = 2000
+                            conn.readTimeout = 90000
+                            conn.requestMethod = "POST"
+                            conn.doOutput = true
+                            conn.setRequestProperty("Content-Type", "application/json")
+                            val jsonBody = JSONObject().apply {
+                                put("url", url)
+                                put("formato", format)
                             }
-
-                            if (!directMediaUrl.isNullOrEmpty()) {
+                            conn.outputStream.write(jsonBody.toString().toByteArray())
+                            val code = conn.responseCode
+                            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                            val respText = stream?.bufferedReader()?.readText() ?: ""
+                            val respJson = if (respText.isNotEmpty()) JSONObject(respText) else JSONObject()
+                            if (code == 200 && respJson.optString("status") == "success") {
                                 withContext(Dispatchers.Main) {
-                                    try {
-                                        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
-                                        val req = android.app.DownloadManager.Request(Uri.parse(directMediaUrl)).apply {
-                                            setTitle(outputFilename)
-                                            setDescription("Montanha Media - Download Concluído")
-                                            setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                                            setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, outputFilename)
-                                            setAllowedOverMetered(true)
-                                            setAllowedOverRoaming(true)
-                                        }
-                                        dm.enqueue(req)
-                                        showToast("✓ Download iniciado em segundo plano na pasta Downloads!")
-                                    } catch (e: Exception) {
-                                        showToast("Erro ao agendar download: ${e.message}")
-                                    }
+                                    showToast("✓ Vídeo baixado localmente na pasta Downloads!")
                                 }
                             } else {
+                                val errMsg = respJson.optString("message").ifEmpty {
+                                    "Não foi possível baixar a mídia (HTTP $code)."
+                                }
                                 withContext(Dispatchers.Main) {
-                                    showToast("Não foi possível extrair a mídia diretamente. Verifique se o link é público.")
+                                    showToast(errMsg)
                                 }
                             }
                         } catch (e: Exception) {
                             withContext(Dispatchers.Main) {
-                                showToast("Falha no download direto: ${e.message}")
+                                showToast("Servidor local (porta 8080) indisponível: ${e.message}")
                             }
                         }
                     }

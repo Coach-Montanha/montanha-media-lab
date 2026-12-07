@@ -7769,97 +7769,42 @@ function setupPanelResizers() {
                 } catch(e) {}
             }
 
-            // Direct local download via server.py with yt-dlp, with client-side fallback
+            // Direct local download via server.py (yt-dlp + optional server-side Cobalt fallback; never client-side)
             try {
                 const resp = await fetch('/api/import-cloud-url', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ url: url, formato: formato, format: formato })
                 });
-                const resData = await resp.json();
-                if (resData.status === 'success' && resData.path) {
-                    const cardStatus = document.getElementById('cardSocialStatus');
-                    const boxMsg = document.getElementById('boxSocialMsg');
-                    const titleStatus = document.getElementById('labelSocialStatusTitle');
-                    if (cardStatus) cardStatus.classList.remove('hidden');
-                    if (titleStatus) titleStatus.textContent = 'Download Concluído com Sucesso!';
-                    if (boxMsg) {
-                        const safePath = resData.path.replace(/\\/g, '/');
-                        boxMsg.innerHTML = `<div class="space-y-1.5 pt-1">
-                            <div class="font-bold text-white text-xs truncate">${resData.filename}</div>
-                            <div class="text-[11px] text-emerald-400">Salvo na pasta Downloads (${resData.path})</div>
-                            <div class="pt-2 flex space-x-2">
-                                <button onclick="loadDownloadedVideoIntoEditor('${safePath}', '${resData.url}', '${resData.filename}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs flex items-center space-x-1.5 transition active:scale-95 shadow">
-                                    <i class="fa-solid fa-play"></i>
-                                    <span>Abrir no Editor</span>
-                                </button>
-                            </div>
-                        </div>`;
-                    }
-                    showToast('✓ Vídeo baixado com sucesso!');
-                    if (typeof refreshMediaLibrary === 'function') refreshMediaLibrary();
-                    loadDownloadedVideoIntoEditor(resData.path, resData.url, resData.filename);
-                    return;
+                if (resp.status === 404) {
+                    throw new Error('Backend de download (/api/import-cloud-url) indisponível neste ambiente. Execute o servidor local (server.py).');
                 }
-            } catch(_) {}
-
-            // Client-side extraction fallback via direct JSON API (Zero website redirect)
-            try {
-                const apis = [
-                    'https://cobalt-api.kwiatekm.pl/api/json',
-                    'https://api.cobalt.tools/api/json'
-                ];
-                let extractedMediaUrl = null;
-                let extractedFilename = 'midia_social_' + Date.now() + (formato === 'audio' ? '.mp3' : '.mp4');
-
-                for (const api of apis) {
-                    try {
-                        const cResp = await fetch(api, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                            body: JSON.stringify({
-                                url: url,
-                                downloadMode: formato === 'audio' ? 'audio' : 'auto'
-                            })
-                        });
-                        if (cResp.ok) {
-                            const cData = await cResp.json();
-                            if (cData.url) {
-                                extractedMediaUrl = cData.url;
-                                if (cData.filename) extractedFilename = cData.filename;
-                                break;
-                            }
-                        }
-                    } catch(__) {}
+                const resData = await resp.json().catch(() => ({}));
+                if (!resp.ok || resData.status !== 'success' || !resData.path) {
+                    throw new Error(resData.message || `Falha no download (HTTP ${resp.status})`);
                 }
-
-                if (extractedMediaUrl) {
-                    const cardStatus = document.getElementById('cardSocialStatus');
-                    const boxMsg = document.getElementById('boxSocialMsg');
-                    const titleStatus = document.getElementById('labelSocialStatusTitle');
-                    if (cardStatus) cardStatus.classList.remove('hidden');
-                    if (titleStatus) titleStatus.textContent = 'Mídia Pronta no Estúdio!';
-                    if (boxMsg) {
-                        boxMsg.innerHTML = `<div class="space-y-2 pt-1">
-                            <div class="font-bold text-white text-xs truncate">${extractedFilename}</div>
-                            <div class="text-[11px] text-emerald-400">Download extraído com sucesso direto no app.</div>
-                            <div class="pt-2 flex flex-wrap gap-2">
-                                <a href="${extractedMediaUrl}" download="${extractedFilename}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs flex items-center space-x-1.5 transition active:scale-95 shadow">
-                                    <i class="fa-solid fa-download"></i>
-                                    <span>Baixar Arquivo</span>
-                                </a>
-                                <button onclick="loadDownloadedVideoIntoEditor('${extractedMediaUrl}', '${extractedMediaUrl}', '${extractedFilename}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center space-x-1.5 transition active:scale-95 shadow">
-                                    <i class="fa-solid fa-play"></i>
-                                    <span>Carregar no Editor</span>
-                                </button>
-                            </div>
-                        </div>`;
-                    }
-                    showToast('✓ Mídia extraída com sucesso!');
-                    loadDownloadedVideoIntoEditor(extractedMediaUrl, extractedMediaUrl, extractedFilename);
-                    return;
+                const cardStatus = document.getElementById('cardSocialStatus');
+                const boxMsg = document.getElementById('boxSocialMsg');
+                const titleStatus = document.getElementById('labelSocialStatusTitle');
+                if (cardStatus) cardStatus.classList.remove('hidden');
+                if (titleStatus) titleStatus.textContent = 'Download Concluído com Sucesso!';
+                if (boxMsg) {
+                    const safePath = resData.path.replace(/\\/g, '/');
+                    boxMsg.innerHTML = `<div class="space-y-1.5 pt-1">
+                        <div class="font-bold text-white text-xs truncate">${resData.filename}</div>
+                        <div class="text-[11px] text-emerald-400">Salvo na pasta Downloads (${resData.path})</div>
+                        <div class="pt-2 flex space-x-2">
+                            <button onclick="loadDownloadedVideoIntoEditor('${safePath}', '${resData.url}', '${resData.filename}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs flex items-center space-x-1.5 transition active:scale-95 shadow">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Abrir no Editor</span>
+                            </button>
+                        </div>
+                    </div>`;
                 }
-                throw new Error('Serviço de download temporariamente indisponível para este link');
+                showToast('✓ Vídeo baixado com sucesso!');
+                if (typeof refreshMediaLibrary === 'function') refreshMediaLibrary();
+                loadDownloadedVideoIntoEditor(resData.path, resData.url, resData.filename);
+                return;
             } catch(err) {
                 showToast('Falha no download: ' + (err.message || err), true);
                 const cardStatus = document.getElementById('cardSocialStatus');
@@ -7867,7 +7812,7 @@ function setupPanelResizers() {
                 const titleStatus = document.getElementById('labelSocialStatusTitle');
                 if (cardStatus) cardStatus.classList.remove('hidden');
                 if (titleStatus) titleStatus.textContent = 'Erro no Download';
-                if (boxMsg) boxMsg.textContent = 'Não foi possível baixar o vídeo diretamente. Verifique se o perfil é público.';
+                if (boxMsg) boxMsg.textContent = err.message || 'Não foi possível baixar o vídeo diretamente. Verifique se o link é público e se o servidor local está ativo.';
             } finally {
                 if (btn) {
                     btn.disabled = false;

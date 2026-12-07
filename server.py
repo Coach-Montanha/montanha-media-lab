@@ -110,6 +110,125 @@ DOWNLOAD_ALLOWED_HOSTS = (
     "youtube-nocookie.com", "tiktokcdn.com", "cdninstagram.com",
     "fbcdn.net", "googlevideo.com", "ytimg.com",
 )
+# Cookies opcionais para yt-dlp (Instagram / TikTok) e Cobalt v10 self-hosted (fallback server-side).
+YTDLP_COOKIES_FILE = os.environ.get("YTDLP_COOKIES_FILE", "").strip()
+COBALT_API_URL = os.environ.get("COBALT_API_URL", "").strip()
+COBALT_API_KEY = os.environ.get("COBALT_API_KEY", "").strip()
+
+
+def _resolve_ytdlp_cookies():
+    """Retorna Path para cookies.txt se configurado via env ou presente em BASE_DIR."""
+    candidates = []
+    if YTDLP_COOKIES_FILE:
+        candidates.append(Path(YTDLP_COOKIES_FILE))
+    candidates.append(BASE_DIR / "cookies.txt")
+    for c in candidates:
+        try:
+            if c.is_file():
+                return c
+        except OSError:
+            continue
+    return None
+
+
+def _is_public_http_url(raw_url: str, extra_allowed_host: str = "") -> bool:
+    """Valida URL http(s) sem credenciais nem IPs privados/loopback (exceto host self-hosted explícito)."""
+    if not raw_url or not isinstance(raw_url, str):
+        return False
+    parsed = urllib.parse.urlparse(raw_url.strip())
+    if parsed.scheme not in ("http", "https") or parsed.username or parsed.password:
+        return False
+    host = (parsed.hostname or "").lower()
+    if not host:
+        return False
+    if extra_allowed_host and host == extra_allowed_host.lower():
+        return True
+    try:
+        infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
+    except Exception:
+        return False
+    for info in infos:
+        try:
+            ip = ipaddress.ip_address(info[4][0])
+        except Exception:
+            continue
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+            return False
+    return True
+
+
+def _cobalt_server_fallback(url: str, formato: str = "video"):
+    """Fallback server-side via instância Cobalt v10 self-hosted (COBALT_API_URL). Nunca roda no navegador."""
+    if not COBALT_API_URL:
+        return None
+    cobalt_parsed = urllib.parse.urlparse(COBALT_API_URL)
+    if cobalt_parsed.scheme not in ("http", "https") or not cobalt_parsed.hostname:
+        raise RuntimeError("COBALT_API_URL inválida")
+    endpoint = COBALT_API_URL.rstrip("/") + "/"
+    payload = json.dumps({
+        "url": url,
+        "downloadMode": "audio" if formato == "audio" else "auto",
+    }).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "MontanhaMediaLab/1.0",
+    }
+    if COBALT_API_KEY:
+        headers["Authorization"] = f"Api-Key {COBALT_API_KEY}"
+
+    req = urllib.request.Request(endpoint, data=payload, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    status = data.get("status")
+    if status == "error":
+        err_info = data.get("error") or {}
+        code = err_info.get("code") if isinstance(err_info, dict) else str(err_info)
+        raise RuntimeError(f"Cobalt error: {code or 'unknown'}")
+
+    media_url = None
+    raw_name = data.get("filename")
+    if status in ("tunnel", "redirect"):
+        media_url = data.get("url")
+    elif status == "picker" and isinstance(data.get("picker"), list) and data["picker"]:
+        chosen = next((item for item in data["picker"] if item.get("type") == "video"), data["picker"][0])
+        media_url = chosen.get("url")
+    else:
+        raise RuntimeError(f"Cobalt retornou status não suportado: {status}")
+
+    if not media_url or not _is_public_http_url(media_url, extra_allowed_host=cobalt_parsed.hostname):
+        raise RuntimeError("URL de mídia retornada pelo Cobalt é inválida ou bloqueada")
+
+    ext = ".mp3" if formato == "audio" else ".mp4"
+    safe_base = re.sub(r"[^A-Za-z0-9._-]", "_", Path(raw_name or f"cobalt_{int(time.time())}{ext}").name)
+    if not Path(safe_base).suffix:
+        safe_base += ext
+    out_path = DOWNLOADS_DIR / safe_base
+
+    dl_req = urllib.request.Request(media_url, headers={"User-Agent": "MontanhaMediaLab/1.0"})
+    with urllib.request.urlopen(dl_req, timeout=120) as dl_resp:
+        ctype = (dl_resp.headers.get("Content-Type") or "").lower()
+        if "text/html" in ctype:
+            raise RuntimeError("Cobalt retornou página HTML em vez de mídia")
+        total = 0
+        with open(out_path, "wb") as f:
+            while True:
+                chunk = dl_resp.read(65536)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > MAX_UPLOAD_BYTES:
+                    raise RuntimeError("Arquivo excede o limite máximo permitido")
+                f.write(chunk)
+
+    notify_android_media_scanner(str(out_path))
+    return {
+        "status": "success",
+        "filename": out_path.name,
+        "url": f"/stream?file={urllib.parse.quote(str(out_path))}",
+        "path": str(out_path),
+    }
 
 
 def _is_within(path: Path, base: Path) -> bool:
@@ -620,6 +739,9 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                             "retries": 3,
                             "max_filesize": MAX_UPLOAD_BYTES,
                         }
+                    cookies_path = _resolve_ytdlp_cookies()
+                    if cookies_path:
+                        ydl_opts["cookiefile"] = str(cookies_path)
                     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                         info = ydl.extract_info(url, download=True)
                         filename = ydl.prepare_filename(info)
@@ -632,8 +754,15 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                         "path": filename
                     })
                 except Exception as e:
-                    # Sem fallback: baixar a URL crua aqui salvava HTML como
-                    # .mp4 "com sucesso" e permitia SSRF (file://, IP interno).
+                    # Fallback opcional para Cobalt v10 self-hosted (server-side; nunca no navegador)
+                    try:
+                        cobalt_res = _cobalt_server_fallback(url, formato)
+                        if cobalt_res:
+                            self._send_json(cobalt_res)
+                            return
+                    except Exception as ce:
+                        self._send_json({"status": "error", "message": f"Erro no download (yt-dlp e Cobalt): {str(e)[:200]} | {str(ce)[:120]}"})
+                        return
                     self._send_json({"status": "error", "message": f"Erro no download: {str(e)[:300]}"})
                 return
 
@@ -1234,6 +1363,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 res["status"] = _url_ok_err[1]
             else:
                 cmd = ["yt-dlp", "--no-warnings", "--no-playlist", "--socket-timeout", "15", "--retries", "3", "--concurrent-fragments", "4", "-P", str(DOWNLOADS_DIR)]
+                cookies_path = _resolve_ytdlp_cookies()
+                if cookies_path:
+                    cmd += ["--cookies", str(cookies_path)]
                 if formato_midia == "audio":
                     cmd += ["-x", "--audio-format", "mp3", url_midia]
                 else:
@@ -1243,7 +1375,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     if p.returncode == 0:
                         res["status"] = f"✓ Download Concluído! Salvo em: {DOWNLOADS_DIR}"
                     else:
-                        res["status"] = f"Aviso de download:\n{p.stderr[:300] or p.stdout[:300]}"
+                        cobalt_res = _cobalt_server_fallback(url_midia, formato_midia) if COBALT_API_URL else None
+                        if cobalt_res:
+                            res["status"] = f"✓ Download Concluído (Cobalt)! Salvo em: {cobalt_res['path']}"
+                        else:
+                            res["status"] = f"Aviso de download:\n{p.stderr[:300] or p.stdout[:300]}"
                 except Exception as err:
                     res["status"] = f"Erro no download: {err}"
 
