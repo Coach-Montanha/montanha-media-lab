@@ -1,0 +1,21 @@
+# Montanha Media Lab — dependências Python do server.py / engine.py
+# Versões pinadas = verificadas instaladas no ambiente onde a suíte de testes
+# roda (Python 3.12). As sem pin NÃO estavam instaladas nesse ambiente, por
+# isso a versão não foi inventada — fixe-as após instalar e rodar os testes.
+# stdlib (sem instalação): http.server, asyncio, subprocess, json, pathlib.
+
+# Importada como `from PIL import Image` em server.py (obrigatória no boot).
+Pillow==10.2.0
+
+# Baixador de vídeos (importado sob demanda em server.py).
+yt-dlp
+# Transcrição local (importado sob demanda em engine.py).
+faster-whisper
+# Síntese de voz (importado sob demanda em server.py; opcional — sem ele o
+# TTS usa o fallback e o teste test_04_edge_tts falha por ambiente).
+edge-tts
+
+# Dependências de teste (só para a suíte em tests/).
+# tests/test_e2e_edge.py importa playwright; sem ele o discover falha ao
+# carregar o módulo. Requer ainda `playwright install` para os navegadores.
+playwright

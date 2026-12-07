@@ -45,10 +45,8 @@ montanha-studio/
 │   └── manifest.json       # PWA Manifest para instalação
 ├── api/                    # Serverless Functions (Deploy Vercel)
 │   └── index.py            # API Gateway para execução em nuvem
-├── android/                # Código-fonte e build do APK nativo
-│   ├── MainActivity.java   # WebView nativa com file chooser
-│   ├── AndroidManifest.xml # Permissões de armazenamento e cleartext HTTP
-│   └── gerar_apk.sh        # Script de compilação autônoma via Termux
+├── app/                    # App Android (Gradle)
+│   └── src/main/java/.../MainActivity.kt  # WebView nativa
 ├── server.py               # Servidor local Python para Termux (Porta 8080)
 ├── vercel.json             # Configuração de rotas e build da Vercel
 ├── package.json            # Metadados do projeto

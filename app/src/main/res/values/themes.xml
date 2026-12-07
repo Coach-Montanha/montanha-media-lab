@@ -14,6 +14,11 @@
         <item name="android:statusBarColor">@color/statusBarColor</item>
         <!-- Modern transitions -->
         <item name="android:windowActivityTransitions">true</item>
+        <!-- F5: splash nativa (Android 12+) em vez de tela preta ao abrir -->
+        <item name="android:windowSplashScreenBackground">@color/background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/background</item>
+        <item name="android:windowSplashScreenAnimationDuration">1000</item>
     </style>
 
     <style name="Editor" parent="Theme.Material3.Dark.NoActionBar">

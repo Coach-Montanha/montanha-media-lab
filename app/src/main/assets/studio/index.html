@@ -86,15 +86,15 @@
 
             <!-- Project Selector & Actions -->
             <div class="flex items-center space-x-1.5 text-xs">
-                <button onclick="openProjectsModal()" id="btnOpenProjectsModal" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] text-xs text-white transition active:scale-95" title="Gerenciar Projetos Salvos">
+                <button onclick="openProjectsModal()" id="btnOpenProjectsModal" class="flex items-center min-h-[44px] space-x-1.5 px-2.5 py-1 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] text-xs text-white transition active:scale-95" title="Gerenciar Projetos Salvos">
                     <i class="fa-solid fa-folder-tree text-[#C9A227] text-[11px]"></i>
                     <span id="currentVideoTitle" class="font-semibold truncate max-w-[120px] sm:max-w-[170px]">Projeto Sem Nome</span>
                     <i class="fa-solid fa-chevron-down text-[8px] text-[var(--text-muted)]"></i>
                 </button>
-                <button onclick="renameProjectPrompt()" title="Renomear Projeto" class="text-[var(--text-muted)] hover:text-white transition p-1">
+                <button onclick="renameProjectPrompt()" title="Renomear Projeto" class="text-[var(--text-muted)] hover:text-white transition p-1 min-h-[44px] min-w-[44px] flex items-center justify-center">
                     <i class="fa-solid fa-pen text-[10px]"></i>
                 </button>
-                <button onclick="saveCurrentProject()" title="Salvar Projeto [Ctrl+S]" class="text-[var(--text-muted)] hover:text-emerald-400 transition p-1">
+                <button onclick="saveCurrentProject()" title="Salvar Projeto [Ctrl+S]" class="text-[var(--text-muted)] hover:text-emerald-400 transition p-1 min-h-[44px] min-w-[44px] flex items-center justify-center">
                     <i class="fa-solid fa-floppy-disk text-[11px]"></i>
                 </button>
             </div>
@@ -122,7 +122,7 @@
 
             <!-- UNIFIED UPLOAD BUTTON (Substitui os botões separados de Nuvem, Câmera e Importar PC) -->
             <div class="relative">
-                <button onclick="toggleUploadDropdown(event)" id="btnUploadDropdown" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] text-xs font-semibold text-white transition active:scale-95" title="Opções de Importação e Upload">
+                <button onclick="toggleUploadDropdown(event)" id="btnUploadDropdown" class="flex items-center min-h-[44px] space-x-1.5 px-3 py-1.5 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] text-xs font-semibold text-white transition active:scale-95" title="Opções de Importação e Upload">
                     <i class="fa-solid fa-arrow-up-from-bracket text-[#C9A227] text-xs"></i>
                     <span>Upload</span>
                     <i class="fa-solid fa-chevron-down text-[9px] text-[var(--text-muted)] ml-0.5"></i>
@@ -164,12 +164,12 @@
             <input type="file" id="fileInput" multiple accept="video/*,audio/*,image/*" class="hidden" onchange="handleFileSelect(event)">
 
             <!-- SETTINGS BUTTON (Abre modal de configurações estilo ArtCraft) -->
-            <button onclick="openSettingsModal()" class="w-8 h-8 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] flex items-center justify-center text-[var(--text-secondary)] hover:text-white transition active:scale-95" title="Configurações do Sistema">
+            <button onclick="openSettingsModal()" class="w-11 h-11 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] flex items-center justify-center text-[var(--text-secondary)] hover:text-white transition active:scale-95" title="Configurações do Sistema">
                 <i class="fa-solid fa-gear text-xs"></i>
             </button>
 
             <!-- MY LIBRARY BUTTON (Abre modal Minha Biblioteca estilo ArtCraft) -->
-            <button onclick="openLibraryModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] text-xs font-semibold text-white transition active:scale-95" title="Minha Biblioteca de Arquivos">
+            <button onclick="openLibraryModal()" class="flex items-center min-h-[44px] space-x-1.5 px-3 py-1.5 rounded-lg bg-[#1C1C1E] border border-[var(--border)] hover:border-[#C9A227] text-xs font-semibold text-white transition active:scale-95" title="Minha Biblioteca de Arquivos">
                 <i class="fa-solid fa-layer-group text-[#C9A227] text-xs"></i>
                 <span class="hidden sm:inline">Minha Biblioteca</span>
                 <span id="headerLibraryBadge" class="px-1.5 py-0.2 rounded-full bg-[#0F5C3F]/20 text-[#D4AF37] text-[10px] font-mono">0</span>
@@ -3132,6 +3132,12 @@
     </div>
 
     <!-- MAIN JAVASCRIPT APPLICATION -->
+    <!-- F5: barra de status de jobs longos (indeterminada, honesta) -->
+    <div id="jobStatusBar" class="job-status-bar hidden" role="status" aria-live="polite">
+        <div class="job-status-track"><div class="job-status-fill"></div></div>
+        <span id="jobStatusText">Processando…</span>
+        <span id="jobStatusTimer" class="job-status-timer"></span>
+    </div>
     <script>
         // State
         let currentMode = 'desktop';
@@ -3287,8 +3293,6 @@
             }
 
             setInterval(updateClock, 1000);
-            // inshot removed
-            // inshot removed
             updateClock();
         });
 
@@ -4407,7 +4411,8 @@ function renderTimelineClips() {
             if (!currentVideoPath) return showToast("Carregue um vídeo primeiro!", true);
             const btn = document.getElementById('btnActionAutoCut');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Cortando Respiros...';
+            btn.innerHTML = 'Cortando Respiros...';
+            setJobStatus('Cortando silêncios com FFmpeg…');
 
             try {
                 const res = await fetch('/api/cut-silence', {
@@ -4431,6 +4436,7 @@ function renderTimelineClips() {
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-bolt text-xs"></i> Executar AutoCut Inteligente';
+                clearJobStatus();
             }
         }
 
@@ -4442,12 +4448,13 @@ function renderTimelineClips() {
             
             if (btnAction) {
                 btnAction.disabled = true;
-                btnAction.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Transcrevendo com Whisper IA...';
+                btnAction.innerHTML = 'Transcrevendo com Whisper IA...';
             }
             if (btnModal) {
                 btnModal.disabled = true;
-                btnModal.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Transcrevendo...';
+                btnModal.innerHTML = 'Transcrevendo...';
             }
+            setJobStatus('Transcrevendo áudio com Whisper…');
 
             showToast("Transcrevendo áudio com Whisper Neural INT8 local...");
 
@@ -4502,6 +4509,7 @@ function renderTimelineClips() {
                     btnModal.disabled = false;
                     btnModal.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles text-xs mr-1.5"></i><span>Transcrever mídia</span>';
                 }
+                clearJobStatus();
             }
         }
 
@@ -5520,7 +5528,8 @@ function setupPanelResizers() {
         async function startExportFinal() {
             const btn = document.getElementById('btnConfirmExport');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Renderizando com FFmpeg...';
+            btn.innerHTML = 'Renderizando com FFmpeg...';
+            setJobStatus('Renderizando vídeo final com FFmpeg…');
             showToast("Iniciando renderização de vídeo...");
 
             try {
@@ -5554,6 +5563,7 @@ function setupPanelResizers() {
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-check text-xs mr-1"></i> Renderizar & Baixar MP4';
+                clearJobStatus();
             }
         }
 
@@ -6197,7 +6207,8 @@ function setupPanelResizers() {
             if (!text) return showToast("Digite o texto para narrar!", true);
             const btn = document.getElementById('btnMobileTts');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Sintetizando Voz...';
+            btn.innerHTML = 'Sintetizando Voz...';
+            setJobStatus('Sintetizando voz neural…');
 
             try {
                 const res = await fetch('/api/tts/generate', {
@@ -6224,6 +6235,7 @@ function setupPanelResizers() {
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-sparkles mr-1"></i> Gerar e Adicionar à Timeline';
+                clearJobStatus();
             }
         }
 
@@ -6491,6 +6503,36 @@ function setupPanelResizers() {
             toast.style.borderColor = isError ? '#FF453A' : 'var(--accent)';
             toast.classList.remove('opacity-0');
             setTimeout(() => { toast.classList.add('opacity-0'); }, 2800);
+        }
+
+        // F5 — Status honesto de jobs longos (sem % fingido: o backend é síncrono)
+        let jobStatusStart = 0, jobStatusTimerId = null, jobStatusDepth = 0;
+        function setJobStatus(msg) {
+            const bar = document.getElementById('jobStatusBar');
+            const txt = document.getElementById('jobStatusText');
+            const timer = document.getElementById('jobStatusTimer');
+            if (!bar) return;
+            if (jobStatusDepth === 0) jobStatusStart = Date.now();
+            jobStatusDepth++;
+            if (txt) txt.textContent = msg;
+            bar.classList.remove('hidden');
+            if (jobStatusTimerId) clearInterval(jobStatusTimerId);
+            jobStatusTimerId = setInterval(() => {
+                if (timer) timer.textContent = Math.floor((Date.now() - jobStatusStart) / 1000) + 's';
+            }, 500);
+        }
+        function clearJobStatus() {
+            // Contador: dois jobs simultâneos não apagam a barra um do outro.
+            jobStatusDepth = Math.max(0, jobStatusDepth - 1);
+            if (jobStatusDepth > 0) return;
+            const bar = document.getElementById('jobStatusBar');
+            if (bar) bar.classList.add('hidden');
+            if (jobStatusTimerId) { clearInterval(jobStatusTimerId); jobStatusTimerId = null; }
+        }
+        function showLibrarySkeleton() {
+            const grid = document.getElementById('libraryGrid');
+            if (!grid) return;
+            grid.innerHTML = Array.from({length: 8}, () => '<div class="skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></div>').join('');
         }
 
         function renameProjectPrompt() {
@@ -7241,6 +7283,7 @@ function setupPanelResizers() {
             const grid = document.getElementById('libraryGrid');
             const empty = document.getElementById('libraryEmptyState');
             if (!grid) return;
+            showLibrarySkeleton();
 
             try {
                 const res = await fetch('/api/list-media');
@@ -7263,6 +7306,7 @@ function setupPanelResizers() {
                 filterLibraryType(currentLibraryFilter);
             } catch (err) {
                 showToast(`Erro ao listar mídias: ${err.message}`, true);
+                grid.innerHTML = '<div class="library-error">Não foi possível carregar a biblioteca. Verifique se o servidor está rodando e tente novamente.</div>';
             }
         }
 
@@ -7273,9 +7317,9 @@ function setupPanelResizers() {
                 const btn = document.getElementById(`libFilter_${t}`);
                 if (btn) {
                     if (t === type) {
-                        btn.className = 'px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] text-white font-medium text-[11px] transition';
+                        btn.className = 'px-2.5 py-1 min-h-[44px] rounded-md bg-[var(--bg-elevated)] text-white font-medium text-xs transition';
                     } else {
-                        btn.className = 'px-2.5 py-1 rounded-md text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-hover)] text-[11px] transition';
+                        btn.className = 'px-2.5 py-1 min-h-[44px] rounded-md text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-hover)] text-xs transition';
                     }
                 }
             });

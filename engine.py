@@ -70,42 +70,6 @@ def get_video_info(video_path: str) -> Dict[str, Any]:
     except Exception as e:
         return {"status": "error", "message": str(e), "codec": "unknown", "duration": 0.0, "is_hevc": False, "has_video": False, "has_audio": False}
 
-def ensure_web_compatible(video_path: str, output_dir: str) -> Dict[str, Any]:
-    """
-    If video is HEVC (H.265), transcodes it to H.264 AVC faststart for flawless web browser playback.
-    """
-    info = get_video_info(video_path)
-    filename = Path(video_path).name
-    stem = Path(video_path).stem
-    
-    if info.get("is_hevc"):
-        web_name = f"web_{stem}.mp4"
-        web_path = os.path.join(output_dir, web_name)
-        
-        if not os.path.exists(web_path):
-            cmd = [
-                FFMPEG_BIN, "-y", "-i", video_path,
-                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "22",
-                "-c:a", "aac", "-b:a", "192k",
-                "-movflags", "+faststart",
-                web_path
-            ]
-            subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=300)
-
-        return {
-            "path": web_path,
-            "url_filename": web_name,
-            "was_transcoded": True,
-            "info": info
-        }
-    else:
-        return {
-            "path": video_path,
-            "url_filename": filename,
-            "was_transcoded": False,
-            "info": info
-        }
-
 def extract_audio(video_path: str, output_mp3: str) -> Dict[str, Any]:
     """
     Extracts high quality MP3 track from video.
@@ -481,52 +445,3 @@ def get_filter_complex_chain(filter_name: str) -> str:
     }
     return filters.get(filter_name.lower(), "")
 
-def burn_subtitles(video_path: str, ass_path: str, output_path: str, filter_name: str = "", aspect_ratio: str = "", mute_video_audio: bool = False, extra_audio_path: str = "") -> str:
-    clean_ass = ass_path.replace("\\", "/").replace(":", "\\:") if ass_path else ""
-    vf_chain = []
-    
-    # 1. Proporção e Enquadramento (Aspect Ratio / Crop / Pad)
-    ratio_clean = aspect_ratio.replace("/", ":").strip()
-    if ratio_clean == "9:16":
-        vf_chain.append("scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black")
-    elif ratio_clean == "16:9":
-        vf_chain.append("scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black")
-    elif ratio_clean == "1:1":
-        vf_chain.append("scale=1080:1080:force_original_aspect_ratio=decrease,pad=1080:1080:(ow-iw)/2:(oh-ih)/2:black")
-    elif ratio_clean == "4:5":
-        vf_chain.append("scale=1080:1350:force_original_aspect_ratio=decrease,pad=1080:1350:(ow-iw)/2:(oh-ih)/2:black")
-    elif ratio_clean == "3:4":
-        vf_chain.append("scale=1080:1440:force_original_aspect_ratio=decrease,pad=1080:1440:(ow-iw)/2:(oh-ih)/2:black")
-    elif ratio_clean == "2.35:1":
-        vf_chain.append("scale=1920:817:force_original_aspect_ratio=decrease,pad=1920:817:(ow-iw)/2:(oh-ih)/2:black")
-
-    # 2. Instagram Color Grade Filter
-    color_filt = get_filter_complex_chain(filter_name)
-    if color_filt:
-        vf_chain.append(color_filt)
-        
-    # 3. Subtitles burn-in
-    if clean_ass:
-        vf_chain.append(f"ass='{clean_ass}'")
-        
-    cmd = [FFMPEG_BIN, "-y"]
-    cmd.extend(["-i", video_path])
-
-    if extra_audio_path and os.path.exists(extra_audio_path):
-        cmd.extend(["-i", extra_audio_path])
-    
-    if vf_chain:
-        cmd.extend(["-vf", ",".join(vf_chain), "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20"])
-    else:
-        cmd.extend(["-c:v", "copy"])
-
-    if mute_video_audio and not (extra_audio_path and os.path.exists(extra_audio_path)):
-        cmd.append("-an")
-    elif extra_audio_path and os.path.exists(extra_audio_path):
-        cmd.extend(["-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "192k"])
-    else:
-        cmd.extend(["-c:a", "copy"])
-        
-    cmd.extend(["-movflags", "+faststart", output_path])
-    subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=300)
-    return output_path

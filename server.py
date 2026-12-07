@@ -1114,6 +1114,7 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                 timeline_clips = body.get("clips", [])
                 ass_path = body.get("ass_path")
                 ratio = body.get("aspect_ratio") or body.get("ratio") or "9/16"
+                filter_name = body.get("filter_name") or ""
                 mute_video_audio = bool(body.get("mute_video_audio", False))
                 extra_audio_path = body.get("extra_audio_path") or ""
 
@@ -1162,6 +1163,9 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
 
                 # Filtros de vídeo (Escala + Legendas se houver)
                 vf_parts = [scale_filter]
+                filter_chain = engine.get_filter_complex_chain(filter_name) if isinstance(filter_name, str) and filter_name else ""
+                if filter_chain:
+                    vf_parts.append(filter_chain)
                 if ass_path and os.path.exists(ass_path):
                     # Escapar caminho para filtro ass/subtitles do ffmpeg
                     escaped_ass = str(Path(ass_path).resolve()).replace("\\", "/").replace(":", "\\:")
