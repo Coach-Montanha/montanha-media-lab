@@ -2195,7 +2195,7 @@
                                 Permite transferir vídeos da câmera do celular diretamente para o projeto com taxa máxima de transferência e sem usar internet.
                             </p>
                             <div class="flex space-x-2 pt-1">
-                                <button onclick="pullLatestRedmiVideo()" class="btn-primary py-1 px-3 text-xs">
+                                <button onclick="pullLatestRedmiVideo()" id="btnPullCamera" class="btn-primary py-1 px-3 text-xs">
                                     <i class="fa-solid fa-arrow-down mr-1"></i> Puxar Último Vídeo
                                 </button>
                             </div>
@@ -4770,16 +4770,21 @@ function renderTimelineClips() {
 
         // Pull Latest Video from Xiaomi Redmi 12 (ADB)
         async function pullLatestRedmiVideo() {
+            // O botão nem o selo existiam no DOM (o fetch nunca chegava a
+            // acontecer: getElementById null quebrava a função). Guardas
+            // nulas + id adicionado ao botão "Puxar Último Vídeo".
             const btn = document.getElementById('btnPullCamera');
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Puxando...';
-            btn.disabled = true;
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Puxando...';
+                btn.disabled = true;
+            }
 
             try {
                 const res = await fetch('/api/adb-pull-redmi', { method: 'POST', headers: {'Content-Type': 'application/json'} });
                 const data = await res.json();
                 if (data.status === 'success') {
-                    document.getElementById('deviceBadge').classList.remove('hidden');
-                    document.getElementById('deviceBadge').classList.add('flex');
+                    const badge = document.getElementById('deviceBadge');
+                    if (badge) { badge.classList.remove('hidden'); badge.classList.add('flex'); }
                     const sPath = data.server_path || data.path;
                     const dUrl = data.download_url || data.url;
                     const dur = (data.info && data.info.duration) ? data.info.duration : 0;
@@ -4791,8 +4796,10 @@ function renderTimelineClips() {
             } catch (err) {
                 showToast("Falha ao buscar do celular", true);
             } finally {
-                btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down text-[#C9A227]"></i> Puxar da Câmera';
-                btn.disabled = false;
+                if (btn) {
+                    btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down text-[#C9A227]"></i> Puxar da Câmera';
+                    btn.disabled = false;
+                }
             }
         }
 

@@ -8,6 +8,7 @@ Consolidates:
 - Photo & Lighting Analyzer (Pillow 32x32)
 """
 
+import math
 import os
 import time
 import sys
@@ -102,6 +103,8 @@ MUTATING_API_PATHS = {
     "/api/cleanup-tts-cache", "/api/export-final", "/api/save-project",
     "/api/load-project", "/api/delete-project", "/api/delete-media",
     "/api/save-caption-segments", "/api/open-folder", "/api/upload",
+    "/api/extract-audio", "/api/capture-frame", "/api/cut-silence",
+    "/api/beat-detect", "/api/tts/generate", "/api/adb-pull-redmi",
     "/",  # POST multipart do front (download_url, transcrever, pdf, foto)
 }
 # Hosts permitidos para download (TikTok / Instagram / YouTube + CDNs deles).
@@ -187,6 +190,59 @@ def _validate_download_url(url):
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
             return False, f"Host resolve para IP privado/reservado: {ip}"
     return True, ""
+
+
+def _clean_media_param(value):
+    """Tira prefixos /media/ e /stream?file= que o front manda às vezes."""
+    if value is None:
+        return ""
+    clean = str(value).strip()
+    if clean.startswith("/media/"):
+        clean = clean[len("/media/"):]
+    elif "/stream?file=" in clean:
+        clean = urllib.parse.unquote(clean.split("file=", 1)[1])
+    return clean
+
+
+def _adb_pull_latest_video():
+    """Puxa o vídeo mais recente da câmera do Redmi 12 via adb.
+
+    Retorna (True, dict) ou (False, mensagem). O dict tem filename, path
+    (local), url (/stream) e duration (quando dá para medir).
+    """
+    if not shutil.which("adb"):
+        return False, "ADB não encontrado neste aparelho/servidor"
+    try:
+        cmd = ["adb", "shell", "ls", "-t", "/sdcard/DCIM/Camera/*.mp4"]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+        files = [ln.strip() for ln in res.stdout.split("\n") if ln.strip().endswith(".mp4")]
+        if not files:
+            return False, "Nenhum vídeo encontrado na câmera do Redmi 12"
+        latest_remote = files[0]
+        local_name = Path(latest_remote).name
+        local_dest = DOWNLOADS_DIR / local_name
+        if local_dest.exists():
+            local_dest = DOWNLOADS_DIR / f"{local_dest.stem}_{uuid.uuid4().hex[:6]}{local_dest.suffix}"
+            local_name = local_dest.name
+        subprocess.run(["adb", "pull", latest_remote, str(local_dest)], check=True, timeout=30)
+        duration = 0.0
+        if engine:
+            try:
+                duration = float(engine.get_video_info(str(local_dest)).get("duration", 0.0))
+            except Exception:
+                duration = 0.0
+        return True, {
+            "filename": local_name,
+            "path": str(local_dest),
+            "server_path": str(local_dest),
+            "url": f"/stream?file={urllib.parse.quote(str(local_dest))}",
+            "download_url": f"/stream?file={urllib.parse.quote(str(local_dest))}",
+            "info": {"duration": round(duration, 2)},
+        }
+    except subprocess.TimeoutExpired:
+        return False, "ADB demorou demais (timeout)"
+    except Exception as e:
+        return False, f"Erro ADB: {str(e)}"
 
 
 def _allowed_cors_origins():
@@ -510,26 +566,16 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
             if not self._require_token():
                 self._send_json({"status": "error", "message": "Token inválido ou ausente (header X-MONTANHA-TOKEN)"}, 401)
                 return
-            try:
-                cmd = ["adb", "shell", "ls", "-t", "/sdcard/DCIM/Camera/*.mp4"]
-                res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
-                files = [l.strip() for l in res.stdout.split("\n") if l.strip().endswith(".mp4")]
-                if not files:
-                    self._send_json({"status": "error", "message": "Nenhum vídeo encontrado na câmera do Redmi 12"})
-                    return
-                latest_remote = files[0]
-                local_name = Path(latest_remote).name
-                local_dest = DOWNLOADS_DIR / local_name
-                pull_cmd = ["adb", "pull", latest_remote, str(local_dest)]
-                subprocess.run(pull_cmd, check=True, timeout=30)
+            ok, result = _adb_pull_latest_video()
+            if ok:
                 self._send_json({
                     "status": "success",
-                    "filename": local_name,
-                    "url": f"/stream?file={urllib.parse.quote(str(local_dest))}",
-                    "path": str(local_dest)
+                    "filename": result["filename"],
+                    "url": result["url"],
+                    "path": result["path"],
                 })
-            except Exception as e:
-                self._send_json({"status": "error", "message": f"Erro ADB: {str(e)}"})
+            else:
+                self._send_json({"status": "error", "message": result})
             return
 
         # 5. Static Files in public/ — o caminho resolvido precisa ficar
@@ -637,8 +683,10 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                     self._send_json({"status": "error", "message": f"Erro no download: {str(e)[:300]}"})
                 return
 
-            # Neural Text-to-Speech (edge-tts pt-BR)
-            elif parsed.path == "/api/tts":
+            # Neural Text-to-Speech (edge-tts pt-BR). /api/tts/generate é o
+            # alias que o front mobile usa (generateMobileTts) — mesmo
+            # handler, mesma validação de voz do PR #1.
+            elif parsed.path in ("/api/tts", "/api/tts/generate"):
                 text = (body.get("text") or "").strip()
                 voice_param = body.get("voice") or "pt-BR-FranciscaNeural"
                 rate_param = body.get("rate")
@@ -669,10 +717,14 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                     else:
                         selected_voice = "pt-BR-FranciscaNeural"
 
-                # Rate formatting
+                # Rate formatting. Número = multiplicador (1.0 = normal),
+                # EXCETO 0, que o front mobile manda como "sem alteração".
                 if isinstance(rate_param, (int, float)):
-                    pct = int(round((float(rate_param) - 1.0) * 100))
-                    rate_str = f"+{pct}%" if pct >= 0 else f"{pct}%"
+                    if float(rate_param) == 0:
+                        rate_str = "+0%"
+                    else:
+                        pct = int(round((float(rate_param) - 1.0) * 100))
+                        rate_str = f"+{pct}%" if pct >= 0 else f"{pct}%"
                 else:
                     r_s = str(rate_param if rate_param is not None else "+0%").strip()
                     if not r_s:
@@ -839,6 +891,188 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                         self._send_json({"status": "error", "message": f"Erro na análise de áudio: {str(err)}"}, 500)
                 else:
                     self._send_json({"status": "error", "message": "Engine não carregada"}, 500)
+                return
+
+            # --- Endpoints fantasmas (antes 404) — fix/endpoints-fantasmas ---
+            # Extract Audio (MP3)
+            elif parsed.path == "/api/extract-audio":
+                media_path = (body.get("video_path") or body.get("media_path")
+                              or body.get("file_path"))
+                resolved = _resolve_media_path(_clean_media_param(media_path)) if media_path else None
+                if not resolved or not resolved.exists():
+                    self._send_json({"status": "error", "message": "Arquivo de mídia não encontrado"}, 400)
+                    return
+                if not engine:
+                    self._send_json({"status": "error", "message": "Engine não carregada"}, 500)
+                    return
+                try:
+                    info = engine.get_video_info(str(resolved))
+                except Exception as err:
+                    self._send_json({"status": "error", "message": f"Erro ao ler mídia: {err}"}, 500)
+                    return
+                if not info.get("has_audio"):
+                    self._send_json({"status": "error", "message": "Arquivo sem faixa de áudio — não há o que extrair"}, 400)
+                    return
+                out_name = f"{resolved.stem}_audio_{int(time.time())}_{uuid.uuid4().hex[:6]}.mp3"
+                out_file = DOWNLOADS_DIR / out_name
+                try:
+                    engine.extract_audio(str(resolved), str(out_file))
+                except Exception as err:
+                    self._send_json({"status": "error", "message": f"Falha ao extrair áudio: {str(err)[:300]}"}, 500)
+                    return
+                if not out_file.exists():
+                    self._send_json({"status": "error", "message": "Extração falhou: arquivo de saída não foi criado"}, 500)
+                    return
+                self._send_json({
+                    "status": "success",
+                    "output_path": str(out_file),
+                    "output_filename": out_name,
+                    "filename": out_name,
+                    "download_url": f"/stream?file={urllib.parse.quote(str(out_file))}",
+                    "media_url": f"/media/{out_name}",
+                    "duration": round(float(info.get("duration", 0.0)), 2),
+                })
+                return
+
+            # Capture Frame (PNG do instante atual)
+            elif parsed.path == "/api/capture-frame":
+                media_path = (body.get("video_path") or body.get("media_path")
+                              or body.get("file_path"))
+                resolved = _resolve_media_path(_clean_media_param(media_path)) if media_path else None
+                if not resolved or not resolved.exists():
+                    self._send_json({"status": "error", "message": "Arquivo de mídia não encontrado"}, 400)
+                    return
+                if not engine:
+                    self._send_json({"status": "error", "message": "Engine não carregada"}, 500)
+                    return
+                try:
+                    info = engine.get_video_info(str(resolved))
+                    duration = float(info.get("duration", 0.0))
+                except Exception as err:
+                    self._send_json({"status": "error", "message": f"Erro ao ler mídia: {err}"}, 500)
+                    return
+                if not info.get("has_video"):
+                    self._send_json({"status": "error", "message": "Arquivo sem faixa de vídeo — não há quadro a capturar"}, 400)
+                    return
+                try:
+                    ts = float(body.get("timestamp_sec", body.get("timestamp", 0)))
+                except (TypeError, ValueError):
+                    self._send_json({"status": "error", "message": "timestamp_sec inválido"}, 400)
+                    return
+                if not math.isfinite(ts):
+                    self._send_json({"status": "error", "message": "timestamp_sec inválido (não é um número finito)"}, 400)
+                    return
+                if ts < 0 or (duration > 0 and ts > duration):
+                    self._send_json({"status": "error", "message": f"timestamp fora do vídeo (0–{duration:.2f}s)"}, 400)
+                    return
+                out_name = f"{resolved.stem}_frame_{ts:.3f}_{uuid.uuid4().hex[:6]}.png"
+                out_file = OUTPUT_DIR / out_name
+                try:
+                    engine.capture_frame(str(resolved), ts, str(out_file))
+                except Exception as err:
+                    self._send_json({"status": "error", "message": f"Falha ao capturar quadro: {str(err)[:300]}"}, 500)
+                    return
+                if not out_file.exists():
+                    self._send_json({"status": "error", "message": "Captura falhou: imagem não foi criada"}, 500)
+                    return
+                self._send_json({
+                    "status": "success",
+                    "image_path": str(out_file),
+                    "filename": out_name,
+                    "download_url": f"/download?file={urllib.parse.quote(str(out_file))}&name={urllib.parse.quote(out_name)}&download=1",
+                    "stream_url": f"/stream?file={urllib.parse.quote(str(out_file))}",
+                    "timestamp_sec": round(ts, 3),
+                })
+                return
+
+            # AutoCut — cortar silêncios (usa engine.cut_silence)
+            elif parsed.path == "/api/cut-silence":
+                media_path = (body.get("video_path") or body.get("media_path")
+                              or body.get("file_path"))
+                resolved = _resolve_media_path(_clean_media_param(media_path)) if media_path else None
+                if not resolved or not resolved.exists():
+                    self._send_json({"status": "error", "message": "Arquivo de mídia não encontrado"}, 400)
+                    return
+                if not engine:
+                    self._send_json({"status": "error", "message": "Engine não carregada"}, 500)
+                    return
+                try:
+                    noise_db = float(body.get("noise_db", -30.0))
+                    min_dur = float(body.get("min_silence_sec", body.get("min_duration", 0.25)))
+                except (TypeError, ValueError):
+                    self._send_json({"status": "error", "message": "noise_db/min_silence_sec inválidos"}, 400)
+                    return
+                if not (math.isfinite(noise_db) and -80.0 <= noise_db <= 0.0
+                        and math.isfinite(min_dur) and min_dur > 0):
+                    self._send_json({"status": "error", "message": "noise_db deve estar entre -80 e 0; min_silence_sec deve ser > 0"}, 400)
+                    return
+                out_name = f"{resolved.stem}_autocut_{int(time.time())}_{uuid.uuid4().hex[:6]}.mp4"
+                out_file = OUTPUT_DIR / out_name
+                try:
+                    res = engine.cut_silence(str(resolved), str(out_file), noise_db=noise_db, min_duration=min_dur)
+                except Exception as err:
+                    self._send_json({"status": "error", "message": f"Falha no AutoCut: {str(err)[:300]}"}, 500)
+                    return
+                if res.get("status") == "no_silence_found":
+                    # Nada a cortar: devolve o próprio arquivo, com sucesso.
+                    self._send_json({
+                        "status": "success",
+                        "cuts_applied": 0,
+                        "silences_removed": 0,
+                        "saved_seconds": 0.0,
+                        "output_path": str(resolved),
+                        "output_filename": resolved.name,
+                        "download_url": f"/stream?file={urllib.parse.quote(str(resolved))}",
+                        "stream_url": f"/stream?file={urllib.parse.quote(str(resolved))}",
+                        "message": "Nenhum silêncio encontrado para cortar",
+                    })
+                    return
+                if res.get("status") != "success" or not out_file.exists():
+                    self._send_json({"status": "error", "message": res.get("message") or "Falha no AutoCut: arquivo de saída não foi criado"}, 500)
+                    return
+                self._send_json({
+                    "status": "success",
+                    "cuts_applied": int(res.get("cuts_applied", 0)),
+                    "silences_removed": int(res.get("silences_removed", 0)),
+                    "saved_seconds": round(float(res.get("saved_seconds", 0.0)), 2),
+                    "new_duration": round(float(res.get("new_duration", 0.0)), 2),
+                    "original_duration": round(float(res.get("original_duration", 0.0)), 2),
+                    "output_path": str(out_file),
+                    "output_filename": out_name,
+                    "download_url": f"/stream?file={urllib.parse.quote(str(out_file))}",
+                    "stream_url": f"/stream?file={urllib.parse.quote(str(out_file))}",
+                })
+                return
+
+            # Beat Detect — detecção real por picos de energia (engine.detect_beats)
+            elif parsed.path == "/api/beat-detect":
+                media_path = (body.get("video_path") or body.get("media_path")
+                              or body.get("file_path"))
+                resolved = _resolve_media_path(_clean_media_param(media_path)) if media_path else None
+                if not resolved or not resolved.exists():
+                    self._send_json({"status": "error", "message": "Arquivo de mídia não encontrado"}, 400)
+                    return
+                if not engine:
+                    self._send_json({"status": "error", "message": "Engine não carregada"}, 500)
+                    return
+                try:
+                    res = engine.detect_beats(str(resolved))
+                except ValueError as err:
+                    self._send_json({"status": "error", "message": str(err)}, 400)
+                    return
+                except Exception as err:
+                    self._send_json({"status": "error", "message": f"Falha na detecção de batidas: {str(err)[:300]}"}, 500)
+                    return
+                self._send_json({"status": "success", **res})
+                return
+
+            # ADB Pull Redmi 12 — mesmo pull do GET /api/adb-camera, via POST
+            elif parsed.path == "/api/adb-pull-redmi":
+                ok, result = _adb_pull_latest_video()
+                if ok:
+                    self._send_json({"status": "success", **result})
+                else:
+                    self._send_json({"status": "error", "message": result})
                 return
 
             # Subtitle Generation (Whisper INT8) - Supports /api/generate-subtitles and /api/auto-captions
@@ -1070,18 +1304,20 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                 srt_lines = []
                 ass_events = []
                 
+                # Carry-over: 5.9996s -> 00:00:06,000 (o cálculo antigo
+                # gerava ",1000", SRT inválido).
                 def fmt_time_srt(secs: float) -> str:
-                    h = int(secs // 3600)
-                    m = int((secs % 3600) // 60)
-                    s = int(secs % 60)
-                    ms = int(round((secs - int(secs)) * 1000))
+                    total_ms = int(round(float(secs) * 1000))
+                    h, rem = divmod(total_ms, 3_600_000)
+                    m, rem = divmod(rem, 60_000)
+                    s, ms = divmod(rem, 1000)
                     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
-                
+
                 def fmt_time_ass(secs: float) -> str:
-                    h = int(secs // 3600)
-                    m = int((secs % 3600) // 60)
-                    s = int(secs % 60)
-                    cs = int(round((secs - int(secs)) * 100))
+                    total_cs = int(round(float(secs) * 100))
+                    h, rem = divmod(total_cs, 360_000)
+                    m, rem = divmod(rem, 6_000)
+                    s, cs = divmod(rem, 100)
                     return f"{h:d}:{m:02d}:{s:02d}.{cs:02d}"
 
                 for i, seg in enumerate(segments):
