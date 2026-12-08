@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # SCRIPT DE PROVISIONAMENTO 1-CLIQUE: ORACLE CLOUD ALWAYS FREE (ARM / X86)
-# Ecossistema Montanha - Montanha Video Studio & Media Lab 24/7
-# ==============================================================================
+# Ecossistema Montanha - Montanha Media Lab 24/7 (server.py, porta 4190)
+#
+# F1 (2026-12-08): corrigido o gap antigo — o script apontava para um
+# app.py inexistente e para /opt/montanha-video-studio (outro projeto).
+# Agora clona Coach-Montanha/montanha-media-lab em /opt/montanha-media-lab,
+# instala faster-whisper e edge-tts, e o systemd roda server.py.
+# Pré-requisitos na VPS: Ubuntu, sudo, acesso à internet e ao GitHub.
+# =============================================================================
 set -e
 
 echo "🚀 Iniciando configuração do Servidor 24/7 na Oracle Cloud..."
@@ -13,24 +19,36 @@ sudo apt update && sudo apt upgrade -y
 # 2. Instalar dependências de sistema (Python, FFmpeg acelerado, Git, Curl)
 sudo apt install -y python3 python3-pip python3-venv ffmpeg git curl wget htop ufw
 
-# 3. Configurar diretório do projeto
-PROJECT_DIR="/opt/montanha-video-studio"
+# 3. Clonar o Montanha Media Lab (ou atualizar se já existir)
+PROJECT_DIR="/opt/montanha-media-lab"
+REPO_URL="https://github.com/Coach-Montanha/montanha-media-lab.git"
 echo "📂 Configurando diretório em $PROJECT_DIR..."
-sudo mkdir -p $PROJECT_DIR
-sudo chown -R $USER:$USER $PROJECT_DIR
+sudo mkdir -p "$(dirname "$PROJECT_DIR")"
+if [ -d "$PROJECT_DIR/.git" ]; then
+    echo "📥 Repositório já existe — atualizando..."
+    sudo chown -R "$USER:$USER" "$PROJECT_DIR"
+    git -C "$PROJECT_DIR" pull --ff-only
+else
+    sudo rm -rf "$PROJECT_DIR"
+    sudo git clone "$REPO_URL" "$PROJECT_DIR"
+    sudo chown -R "$USER:$USER" "$PROJECT_DIR"
+fi
 
 # 4. Criar ambiente virtual Python otimizado
-cd $PROJECT_DIR
+cd "$PROJECT_DIR"
 python3 -m venv venv
 source venv/bin/activate
 pip install --upgrade pip
 
-# Instalar pacotes essenciais do editor
+# Instalar pacotes essenciais do editor (ver requirements.txt)
+# faster-whisper = transcrição local; edge-tts = locução neural.
 pip install --no-cache-dir \
     yt-dlp \
     pillow \
     requests \
-    urllib3
+    urllib3 \
+    faster-whisper \
+    edge-tts
 
 # 5. Instalar Cloudflare Tunnel oficial (cloudflared)
 if ! command -v cloudflared &> /dev/null; then
@@ -47,19 +65,21 @@ fi
 
 # 6. Criar serviço systemd para rodar 24/7 ininterrupto (Reinicia sozinho após reboot)
 echo "⚙️ Configurando serviço autônomo systemd..."
-sudo tee /etc/systemd/system/montanha-studio.service > /dev/null <<EOF
+sudo tee /etc/systemd/system/montanha-media-lab.service > /dev/null <<EOF
 [Unit]
-Description=Montanha Video Studio 24/7 Daemon
+Description=Montanha Media Lab 24/7 Daemon
 After=network.target
 
 [Service]
 Type=simple
 User=$USER
 WorkingDirectory=$PROJECT_DIR
-ExecStart=$PROJECT_DIR/venv/bin/python $PROJECT_DIR/app.py 4190
+ExecStart=$PROJECT_DIR/venv/bin/python $PROJECT_DIR/server.py 4190
 Restart=always
 RestartSec=5
 Environment=PYTHONUNBUFFERED=1
+# O servidor escuta só em localhost por padrão; exponha via cloudflared,
+# não com 0.0.0.0 sem token (ver README, seção de segurança).
 
 [Install]
 WantedBy=multi-user.target
@@ -67,7 +87,7 @@ EOF
 
 # 7. Ativar e iniciar serviço
 sudo systemctl daemon-reload
-sudo systemctl enable montanha-studio.service
+sudo systemctl enable --now montanha-media-lab.service
 
 # 8. Script Keep-Alive Anti-Ociosidade da Oracle (Evita suspensão por idle)
 echo "🛡️ Configurando proteção anti-ociosidade Always Free..."

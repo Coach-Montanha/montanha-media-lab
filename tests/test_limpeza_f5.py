@@ -142,20 +142,25 @@ class TestLimpezaF5(unittest.TestCase):
     def test_07_front_states_present(self):
         html = (PROJECT_ROOT / "public/index.html").read_text(encoding="utf-8")
         css = (PROJECT_ROOT / "public/theme.css").read_text(encoding="utf-8")
+        # F1: o JS saiu do index.html para public/js/ — os estados vivem no
+        # front combinado (html + js), não mais só no index.html.
+        front = html + "\n".join(
+            p.read_text(encoding="utf-8")
+            for p in sorted((PROJECT_ROOT / "public/js").glob("*.js")))
         for token in ("jobStatusBar", "setJobStatus", "clearJobStatus",
                       "showLibrarySkeleton", "library-error"):
-            self.assertIn(token, html, token)
+            self.assertIn(token, front, token)
         for token in (".skeleton", ".job-status-bar", "@keyframes skeletonShimmer"):
             self.assertIn(token, css, token)
         # Spinner dentro do botão removido nos 4 pontos ligados à barra.
         for old in ("Cortando Respiros...</i>", "Transcrevendo com Whisper IA...</i>",
                     "Renderizando com FFmpeg...</i>", "Sintetizando Voz...</i>"):
-            self.assertNotIn(old, html, old)
-        self.assertNotIn("// inshot removed", html)
+            self.assertNotIn(old, front, old)
+        self.assertNotIn("// inshot removed", front)
         # Botões do header no mínimo de toque: 5 com min-h-[44px] (3 da F5 +
         # renomear e salvar, da revisão cega) + 2 filtros da Biblioteca; o
         # botão de configurações usa w-11 h-11 (= 44px).
-        self.assertGreaterEqual(html.count("min-h-[44px]"), 7)
+        self.assertGreaterEqual(front.count("min-h-[44px]"), 7)
         self.assertIn('openSettingsModal()" class="w-11 h-11', html)
 
     def test_08_splash_native(self):
