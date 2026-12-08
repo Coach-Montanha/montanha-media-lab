@@ -4,7 +4,7 @@
    Style Benchmark: DaVinci Resolve 19 / Premiere Pro / CapCut Desktop
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+/* F1: @import Google Fonts removido — fontes do sistema (offline). Vendorizar woff2 quando houver rede. */
 
 :root {
     /* 1) DESIGN TOKENS */

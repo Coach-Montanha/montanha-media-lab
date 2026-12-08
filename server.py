@@ -20,6 +20,7 @@ import socket
 import ipaddress
 import secrets
 import http.cookies
+import hashlib
 import subprocess
 import mimetypes
 import urllib.parse
@@ -393,7 +394,9 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                 return
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+            # F1: no-cache (revalida sempre) em vez de no-store — o HTML é
+            # pequeno e muda a cada edição; os assets pesados usam ETag.
+            self.send_header("Cache-Control", "no-cache")
             # O navegador local recebe o token como cookie HttpOnly + SameSite:
             # o front passa a enviá-lo sozinho nas rotas mutantes, sem expor
             # o token no JS. Só para clientes loopback — um navegador remoto
@@ -585,7 +588,7 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
             self.send_error(403, "Access Denied")
             return
         if static_file.exists() and static_file.is_file():
-            self._serve_file_with_range(static_file)
+            self._serve_file_with_range(static_file, cacheable=True)
             return
 
         self.send_error(404, "Endpoint not found")
@@ -1550,7 +1553,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         self._send_json(res)
 
-    def _serve_file_with_range(self, file_path: Path, as_attachment: bool = False, download_name: str = None):
+    def _serve_file_with_range(self, file_path: Path, as_attachment: bool = False, download_name: str = None, cacheable: bool = False):
+        # F1: ETag a partir de mtime+tamanho. Assets estáticos (cacheable=True)
+        # usam "public, max-age=86400, must-revalidate" + 304; mídia de
+        # usuário (/stream, /media, /download) continua no-store.
+        _st = file_path.stat()
+        _etag = '"%s-%s"' % (_st.st_mtime_ns, _st.st_size)
+        if cacheable and not as_attachment and self.headers.get("If-None-Match") == _etag:
+            self.send_response(304)
+            self.send_header("ETag", _etag)
+            self.send_header("Cache-Control", "public, max-age=86400, must-revalidate")
+            self.end_headers()
+            return
         file_size = file_path.stat().st_size
         range_header = self.headers.get("Range")
 
@@ -1577,6 +1591,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 length = end - start + 1
 
                 self.send_response(206)
+                self.send_header("ETag", _etag)
+                if cacheable and not as_attachment:
+                    self.send_header("Cache-Control", "public, max-age=86400, must-revalidate")
                 self.send_header("Content-Type", mime_type)
                 self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
                 self.send_header("Content-Length", str(length))
@@ -1601,10 +1618,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 return
 
         self.send_response(200)
+        self.send_header("ETag", _etag)
         self.send_header("Content-Type", mime_type)
         self.send_header("Content-Length", str(file_size))
         self.send_header("Accept-Ranges", "bytes")
-        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+        if cacheable and not as_attachment:
+            self.send_header("Cache-Control", "public, max-age=86400, must-revalidate")
+        else:
+            self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
         if as_attachment:
             self.send_header("Content-Disposition", f'attachment; filename="{filename}"; filename*=UTF-8\'\'{safe_filename}')
         self.end_headers()
