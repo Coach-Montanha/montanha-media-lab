@@ -445,3 +445,69 @@ def get_filter_complex_chain(filter_name: str) -> str:
     }
     return filters.get(filter_name.lower(), "")
 
+
+# ---------------------------------------------------------------------------
+# F2 — Presets de export por destino.
+# Valores: resolução de saída (canvas), CRF x264, bitrate de vídeo/áudio.
+# Reels e TikTok compartilham o canvas 9:16, mas diferem em CRF/bitrate
+# (TikTok recomprime agressivamente: CRF um ponto mais alto evita artefato
+# duplo de compressão; Reels mantém bitrate maior para texto/legenda nítido).
+# ---------------------------------------------------------------------------
+EXPORT_PRESETS = {
+    "reels": {
+        "label": "Reels 9:16",
+        "ratio": "9/16",
+        "width": 1080,
+        "height": 1920,
+        "crf": 20,
+        "preset": "veryfast",
+        "video_bitrate": "6000k",
+        "audio_bitrate": "192k",
+    },
+    "tiktok": {
+        "label": "TikTok 9:16",
+        "ratio": "9/16",
+        "width": 1080,
+        "height": 1920,
+        "crf": 21,
+        "preset": "veryfast",
+        "video_bitrate": "5000k",
+        "audio_bitrate": "192k",
+    },
+    "youtube": {
+        "label": "YouTube 16:9",
+        "ratio": "16/9",
+        "width": 1920,
+        "height": 1080,
+        "crf": 18,
+        "preset": "veryfast",
+        "video_bitrate": "8000k",
+        "audio_bitrate": "192k",
+    },
+    "feed": {
+        "label": "Feed 1:1",
+        "ratio": "1/1",
+        "width": 1080,
+        "height": 1080,
+        "crf": 20,
+        "preset": "veryfast",
+        "video_bitrate": "5000k",
+        "audio_bitrate": "192k",
+    },
+}
+
+
+def get_export_preset(name):
+    """Retorna uma cópia do preset de export (ou None se desconhecido)."""
+    if not isinstance(name, str):
+        return None
+    preset = EXPORT_PRESETS.get(name.strip().lower())
+    return dict(preset) if preset else None
+
+
+def export_scale_filter(preset):
+    """Filtro scale+pad do ffmpeg para o canvas do preset."""
+    w, h = int(preset["width"]), int(preset["height"])
+    return (f"scale={w}:{h}:force_original_aspect_ratio=decrease,"
+            f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:black")
+
