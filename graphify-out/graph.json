@@ -1,0 +1,873 @@
+{
+  "nodes": [
+    {
+      "id": "api/index.py",
+      "label": "index.py",
+      "type": "code",
+      "size": 1053,
+      "exports": [],
+      "functions": [
+        "handler"
+      ]
+    },
+    {
+      "id": "app/src/main/assets/studio/manifest.json",
+      "label": "manifest.json",
+      "type": "code",
+      "size": 715,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "app/src/main/assets/studio/theme.css",
+      "label": "theme.css",
+      "type": "style",
+      "size": 33203,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "app/src/main/res/raw/film.json",
+      "label": "film.json",
+      "type": "code",
+      "size": 33992,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "DOSSIE_TECNICO_HANDOFF.md",
+      "label": "DOSSIE_TECNICO_HANDOFF.md",
+      "type": "code",
+      "size": 5671,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "engine.py",
+      "label": "engine.py",
+      "type": "code",
+      "size": 18263,
+      "exports": [],
+      "functions": [
+        "fmt_time_srt",
+        "fmt_time_ass",
+        "get_video_info",
+        "extract_audio",
+        "capture_frame",
+        "detect_beats",
+        "detect_silence",
+        "compute_speech_segments",
+        "detect_silence_points",
+        "cut_silence",
+        "generate_subtitles",
+        "get_filter_complex_chain"
+      ]
+    },
+    {
+      "id": "package.json",
+      "label": "package.json",
+      "type": "code",
+      "size": 429,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "projects/proj_demo_1.json",
+      "label": "proj_demo_1.json",
+      "type": "code",
+      "size": 281,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "public/manifest.json",
+      "label": "manifest.json",
+      "type": "code",
+      "size": 715,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "public/theme.css",
+      "label": "theme.css",
+      "type": "style",
+      "size": 33203,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "README.md",
+      "label": "README.md",
+      "type": "code",
+      "size": 6447,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "server.py",
+      "label": "server.py",
+      "type": "code",
+      "size": 82654,
+      "exports": [],
+      "functions": [
+        "_is_within",
+        "_allowed_media_dirs",
+        "_resolve_media_path",
+        "_validate_project_id",
+        "_validate_download_url",
+        "_clean_media_param",
+        "_adb_pull_latest_video",
+        "_allowed_cors_origins",
+        "_cors_origin_allowed",
+        "notify_android_media_scanner",
+        "dividir_em_capitulos",
+        "UnifiedMediaStudioHandler",
+        "get_default_port",
+        "run_server"
+      ]
+    },
+    {
+      "id": "tests/test_e2e_edge.py",
+      "label": "test_e2e_edge.py",
+      "type": "code",
+      "size": 33614,
+      "exports": [],
+      "functions": [
+        "TestMontanhaMediaE2E"
+      ]
+    },
+    {
+      "id": "tests/test_endpoints_fantasmas.py",
+      "label": "test_endpoints_fantasmas.py",
+      "type": "code",
+      "size": 15844,
+      "exports": [],
+      "functions": [
+        "_make_wav",
+        "_make_clicks_wav",
+        "_ffmpeg",
+        "TestEndpointsFantasmas"
+      ]
+    },
+    {
+      "id": "tests/test_limpeza_f5.py",
+      "label": "test_limpeza_f5.py",
+      "type": "code",
+      "size": 7892,
+      "exports": [],
+      "functions": [
+        "_ffmpeg",
+        "TestLimpezaF5"
+      ]
+    },
+    {
+      "id": "tests/test_m1_adversarial.py",
+      "label": "test_m1_adversarial.py",
+      "type": "code",
+      "size": 14764,
+      "exports": [],
+      "functions": [
+        "safe_unlink",
+        "TestM1AdversarialChallenge"
+      ]
+    },
+    {
+      "id": "tests/test_m1_backend.py",
+      "label": "test_m1_backend.py",
+      "type": "code",
+      "size": 13121,
+      "exports": [],
+      "functions": [
+        "TestM1BackendAndEngine"
+      ]
+    },
+    {
+      "id": "tests/test_m1_challenger.py",
+      "label": "test_m1_challenger.py",
+      "type": "code",
+      "size": 19466,
+      "exports": [],
+      "functions": [
+        "TestM1EmpiricalChallenger"
+      ]
+    },
+    {
+      "id": "tests/test_security_p0.py",
+      "label": "test_security_p0.py",
+      "type": "code",
+      "size": 14757,
+      "exports": [],
+      "functions": [
+        "TestSecurityP0"
+      ]
+    },
+    {
+      "id": "tests/__init__.py",
+      "label": "__init__.py",
+      "type": "code",
+      "size": 51,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "vercel.json",
+      "label": "vercel.json",
+      "type": "code",
+      "size": 326,
+      "exports": [],
+      "functions": []
+    }
+  ],
+  "edges": [
+    {
+      "source": "api/index.py",
+      "target": "http.server",
+      "type": "imports"
+    },
+    {
+      "source": "api/index.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "engine.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "engine.py",
+      "target": "re",
+      "type": "imports"
+    },
+    {
+      "source": "engine.py",
+      "target": "subprocess",
+      "type": "imports"
+    },
+    {
+      "source": "engine.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "engine.py",
+      "target": "pathlib",
+      "type": "imports"
+    },
+    {
+      "source": "engine.py",
+      "target": "typing",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "math",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "sys",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "uuid",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "re",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "shutil",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "socket",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "ipaddress",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "secrets",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "http.cookies",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "subprocess",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "mimetypes",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "urllib.parse",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "urllib.request",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "pathlib",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "http.server",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "asyncio",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "PIL",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_e2e_edge.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_e2e_edge.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_e2e_edge.py",
+      "target": "sys",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_e2e_edge.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_e2e_edge.py",
+      "target": "unittest",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_e2e_edge.py",
+      "target": "urllib.error",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_e2e_edge.py",
+      "target": "urllib.parse",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_e2e_edge.py",
+      "target": "urllib.request",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_e2e_edge.py",
+      "target": "playwright.sync_api",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "math",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "struct",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "subprocess",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "sys",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "threading",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "unittest",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "urllib.error",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "urllib.request",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "wave",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "pathlib",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "engine",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_endpoints_fantasmas.py",
+      "target": "server",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "filecmp",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "subprocess",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "sys",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "threading",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "unittest",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "urllib.error",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "urllib.request",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "pathlib",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "engine",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_limpeza_f5.py",
+      "target": "server",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "asyncio",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "http.client",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "shutil",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "socket",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "subprocess",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "sys",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "tempfile",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "threading",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "unittest",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "urllib.parse",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "urllib.request",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "pathlib",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "unittest.mock",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "engine",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_adversarial.py",
+      "target": "server",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "ast",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "math",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "struct",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "subprocess",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "sys",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "tempfile",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "threading",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "unittest",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "urllib.error",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "urllib.parse",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "urllib.request",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "wave",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "pathlib",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "engine",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_backend.py",
+      "target": "server",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "ast",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "concurrent.futures",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "math",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "struct",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "sys",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "tempfile",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "threading",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "unittest",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "urllib.error",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "urllib.parse",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "urllib.request",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "wave",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "pathlib",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "engine",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_m1_challenger.py",
+      "target": "server",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "http.client",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "sys",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "threading",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "unittest",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "urllib.error",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "urllib.parse",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "urllib.request",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "pathlib",
+      "type": "imports"
+    },
+    {
+      "source": "tests/test_security_p0.py",
+      "target": "server",
+      "type": "imports"
+    }
+  ]
+}
