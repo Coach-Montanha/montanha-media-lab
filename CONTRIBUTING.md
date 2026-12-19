@@ -17,6 +17,7 @@
   `AGENTS.md` e `SECURITY.md`.
 - **Sem segredos no repo:** tokens, keystores e credenciais vão para
   variáveis de ambiente ou Secrets do CI — nunca commitados.
-- **Front em paridade:** `public/index.html` e
-  `app/src/main/assets/studio/index.html` devem continuar idênticos.
+- **Front em paridade:** edite em `public/` (HTML + `css/` + `js/`) e
+  rode `scripts/sync-studio-front.sh` — `app/src/main/assets/studio/`
+  deve continuar idêntico a `public/`.
 - Escreva em pt-BR nos docs e nas mensagens de commit.

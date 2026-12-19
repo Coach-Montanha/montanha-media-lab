@@ -11,7 +11,7 @@ download sem marca d'água de TikTok/Instagram/YouTube via yt-dlp, composição
 visual (Needle) e PDF Intelligence. Servidor Python em `server.py` +
 `engine.py`, front estático em `public/` e app Android em `app/`.
 
-**Decisão arquitetural (PR #6, aberto): o projeto é local-only.** Não há
+**Decisão arquitetural (PR #6, mergeado em 18/12/2026): o projeto é local-only.** Não há
 deploy serverless: yt-dlp, FFmpeg e Whisper precisam de binários locais e de
 execuções longas. Não reintroduza `api/index.py`, `vercel.json` nem rota
 `/processar` — o stub serverless foi removido de propósito.
@@ -46,9 +46,10 @@ Ver `.env.example`. Confirmadas em `server.py`:
 ## Testes
 
 Os testes vivem em `tests/`. **Comando exato de execução não documentado
-no repo — não verificado.** Na validação do PR #6 a suíte tinha 90 testes
-(86 passando; 4 falhas pré-existentes de ambiente: playwright ausente,
-2× edge-tts ausente, `test_challenge_02` TTS rate/pitch). Antes de declarar
+no repo — não verificado.** Na validação do PR #9 (mergeado em
+18/12/2026) a suíte tinha 119 testes (1 falha + 3 erros, todos
+pré-existentes de ambiente: playwright ausente, 2× edge-tts ausente,
+`test_challenge_02` TTS rate/pitch). Antes de declarar
 que algo funciona, rode a suíte e reporte o resultado real.
 
 ## Segurança — não enfraquecer
@@ -71,16 +72,19 @@ que algo funciona, rode a suíte e reporte o resultado real.
 
 - `server.py` (monolito de ~81 KB) e `engine.py`: só mexer com teste
   cobrindo a mudança.
-- `public/index.html` e `app/src/main/assets/studio/index.html`: as duas
-  cópias do front devem manter paridade (há teste que verifica isso).
-- `setup_oracle_vps.sh`: tem gap conhecido — aponta para um `app.py` que
-  não existe e para `/opt/montanha-video-studio`, e não instala
-  `faster-whisper`/`edge-tts` (registrado no PR #6). Não use como está.
+- Front dividido (PR #8, mergeado em 18/12/2026): `public/index.html`
+  só HTML estático + `public/css/` + `public/js/` (módulos com `defer`).
+  Edite em `public/` e rode `scripts/sync-studio-front.sh` para espelhar
+  em `app/src/main/assets/studio/` — as cópias devem ficar idênticas
+  (há teste que verifica isso).
+- `setup_oracle_vps.sh`: corrigido no PR #8 — clona em
+  `/opt/montanha-media-lab`, instala `faster-whisper`/`edge-tts` e o
+  systemd (`montanha-media-lab.service`) roda o `server.py`.
 
 ## Docs
 
-- `README.md` — visão geral e como rodar (corrigido para local-only no
-  PR #6, ainda não mergeado).
+- `README.md` — visão geral e como rodar (local-only desde o PR #6,
+  mergeado em 18/12/2026).
 - `ARCHITECTURE.md` — mapa dos módulos.
 - `DOSSIE_TECNICO_HANDOFF.md` — handoff técnico (hardware alvo, cheat
   sheet Termux, config do SLM offline).

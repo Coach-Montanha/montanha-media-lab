@@ -1,14 +1,14 @@
 # ARCHITECTURE.md — Montanha Media Lab
 
-Mapa de entrada do projeto. Estado descrito é o da branch `main`
-(commit 2c372fb); o PR #6 (aberto, `fix/vercel-local-only`) remove o stub
-serverless e atualiza o README — ver "Local-only" abaixo.
+Mapa de entrada do projeto. Estado descrito é o da branch `main` após
+os merges de 18/12/2026: PR #6 (local-only, removeu o stub serverless),
+PR #8 (F1 fundação — front dividido) e PR #9 (F2 editor moderno).
 
 ## Visão geral
 
 ```
 ┌──────────────────────┐      HTTP localhost       ┌─────────────────────┐
-│ public/index.html    │ ◄──────────────────────► │ server.py           │
+│ public/ (HTML+css/js)│ ◄──────────────────────► │ server.py           │
 │ (front estático)     │   /api/*  + arquivos     │ ThreadingHTTPServer │
 └──────────────────────┘                           │  + engine.py        │
                                                    └──────┬──────────────┘
@@ -18,8 +18,8 @@ serverless e atualiza o README — ver "Local-only" abaixo.
                                                    │ FFmpeg · yt-dlp     │
                                                    │ Whisper · edge-tts  │
                                                    └─────────────────────┘
-app/ (Android, Gradle) espelha o front em
-app/src/main/assets/studio/index.html
+app/ (Android, Gradle) espelha o front inteiro em
+app/src/main/assets/studio/ (via scripts/sync-studio-front.sh)
 ```
 
 O projeto é **local-only**: o servidor roda no Windows ou no Termux
@@ -48,7 +48,9 @@ nuvem.
   `detect-silence` / `silence-detect`, `beat-detect`, `generate-subtitles`,
   `auto-captions`, `save-caption-segments`, `tts`, `tts-voices`,
   `cleanup-tts-cache`, `export-final`, `projects`, `save-project`,
-  `load-project`, `delete-project`, `adb-camera`, `adb-pull-redmi`.
+  `load-project`, `delete-project`, `adb-camera`, `adb-pull-redmi`,
+  `job-status` (progresso real de jobs criados com `async_job=true`,
+  PR #9).
 
 ## `engine.py` (processamento de mídia)
 
@@ -65,37 +67,49 @@ Funções puras de mídia, usadas pelo `server.py`:
 | `compute_speech_segments` | Segmentos de fala a partir do silêncio |
 | `generate_subtitles` | Legendas `.SRT`/`.ASS` via faster-whisper (modelo padrão `tiny`, idioma padrão `pt`) |
 | `get_filter_complex_chain` | Cadeias de filtros |
+| `EXPORT_PRESETS` | Presets de export Reels/TikTok/YouTube/Feed (PR #9) |
 
 ## Front (`public/`)
 
-Front estático servido pelo `server.py`. A cópia em
-`app/src/main/assets/studio/index.html` deve manter paridade com
-`public/index.html` (há teste que verifica isso).
+Front estático servido pelo `server.py`, dividido no PR #8 (F1):
+`public/index.html` só HTML estático, `public/css/`
+(`tailwind-lite.css`, `icons.css`, `animations.css`) e `public/js/`
+(módulos numerados com `defer`, em ordem — o último é
+`07-editor-f2.js`, do PR #9). Sem CDN no caminho crítico; assets
+estáticos com cache (`Cache-Control` + ETag/304), index com `no-cache`.
+Edite em `public/` e rode `scripts/sync-studio-front.sh` para espelhar
+em `app/src/main/assets/studio/` — as cópias devem ficar idênticas
+(há teste que verifica isso).
+
+Editor (PR #9, F2): undo/redo com 50 estados, waveform por clipe de
+vídeo, snap magnético, legenda Hormozi em 1 clique no preview, presets
+de export e progresso real de jobs via `/api/job-status`.
 
 ## App Android (`app/`)
 
 - `app/src/main/`: `AndroidManifest.xml`, `java/` (`MainActivity.kt`),
-  `assets/studio/index.html` (front espelhado), `res/`.
+  `assets/studio/` (front inteiro espelhado de `public/`), `res/`.
 - Build: Gradle (`build.gradle`, `settings.gradle`, `gradle.properties`,
   `gradlew`) e `compilar_apk_termux.sh`.
 - Assinatura do APK via Secrets do CI (keystore **não** commitado).
 
-## `api/` e `vercel.json` — legado, em remoção
+## `api/` e `vercel.json` — removidos
 
-Na `main` ainda existem `api/index.py` (stub serverless que fingia
-sucesso sem processar nada) e `vercel.json` (formato legado
-`builds`+`routes`). **O PR #6 remove os dois e reescreve o README como
-local-only.** Não construa nada sobre eles.
+O PR #6 (mergeado em 18/12/2026) removeu `api/index.py` (stub
+serverless que fingia sucesso sem processar nada) e `vercel.json`
+(formato legado `builds`+`routes`) e reescreveu o README como
+local-only. Não reintroduza nenhum dos dois.
 
 ## Outros diretórios/arquivos
 
 | Caminho | Papel |
 |---|---|
-| `tests/` | Suíte de testes (`test_security_p0.py`, `test_m1_*`, `test_e2e_edge.py`, `test_limpeza_f5.py`, `test_vercel_local_only.py` no PR #6) |
+| `tests/` | Suíte de testes (119 testes no PR #9: `test_security_p0.py`, `test_m1_*`, `test_e2e_edge.py`, `test_limpeza_f5.py`, `test_vercel_local_only.py`, `test_fundacao_f1.py`, `test_editor_f2.py`) |
 | `projects/` | Projetos salvos (ver `/api/projects`) |
 | `requirements.txt` | Dependências Python, com versões pinadas só onde foram verificadas (o próprio arquivo explica o critério) |
 | `package.json` | `scripts.start` = `python server.py` |
 | `iniciar_desktop.bat` / `iniciar_desktop_silencioso.vbs` | Atalhos Windows |
-| `setup_oracle_vps.sh` | Script da VPS Oracle — **com gap conhecido** (aponta para `app.py` inexistente e `/opt/montanha-video-studio`; não instala `faster-whisper`/`edge-tts`). Ajustar antes de usar |
+| `setup_oracle_vps.sh` | Script da VPS Oracle — corrigido no PR #8: `/opt/montanha-media-lab`, instala `faster-whisper`/`edge-tts`, systemd `montanha-media-lab.service` roda o `server.py` |
+| `PENDENCIAS-F1.md` / `PENDENCIAS-F2.md` | Pendências declaradas dos PRs #8/#9 (vendorizar Font Awesome/fontes, Hormozi no export etc.) |
 | `DOSSIE_TECNICO_HANDOFF.md` | Handoff técnico (hardware alvo Redmi 12/Helio G88, cheat sheet Termux, SLM offline Qwen2.5-1.5B) |
 | `.github/workflows/build_apk.yml` | CI de build do APK |
