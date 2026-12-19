@@ -22,6 +22,7 @@ import secrets
 import http.cookies
 import hashlib
 import subprocess
+import threading
 import mimetypes
 import urllib.parse
 import urllib.request
@@ -76,6 +77,233 @@ except ImportError:
     engine = None
 
 PDF_CACHE = {"texto_completo": "", "secoes": []}
+
+# ---------------------------------------------------------------------------
+# F2 — Jobs assíncronos com progresso REAL (sem % inventada).
+# Um job é criado por POST com async_job=true e consultado por
+# GET /api/job-status?job_id=... . `percent` só existe quando o backend
+# mede de verdade (export: out_time_ms do ffmpeg / duração via ffprobe).
+# Transcrição Whisper não reporta progresso: percent fica None e o front
+# mostra estado honesto (estágio + tempo decorrido), nunca % estimada.
+# Jobs ficam só em memória e expiram após 1h (limpeza preguiçosa no get).
+# ---------------------------------------------------------------------------
+_JOBS = {}
+_JOBS_LOCK = threading.Lock()
+_JOB_TTL_SECONDS = 3600
+
+
+def _create_job(kind):
+    job_id = uuid.uuid4().hex[:12]
+    job = {
+        "job_id": job_id, "kind": kind, "status": "running",
+        "stage": "iniciando", "percent": None, "message": "",
+        "created_at": time.time(), "result": None, "error": None,
+    }
+    with _JOBS_LOCK:
+        _JOBS[job_id] = job
+    return job
+
+
+def _update_job(job_id, **fields):
+    with _JOBS_LOCK:
+        job = _JOBS.get(job_id)
+        if job:
+            job.update(fields)
+
+
+def _get_job_public(job_id):
+    now = time.time()
+    with _JOBS_LOCK:
+        for old_id in [j for j, v in _JOBS.items()
+                       if now - v["created_at"] > _JOB_TTL_SECONDS]:
+            del _JOBS[old_id]
+        job = _JOBS.get(job_id)
+        if not job:
+            return None
+        return {
+            "job_id": job["job_id"], "kind": job["kind"],
+            "status": job["status"], "stage": job["stage"],
+            "percent": job["percent"], "message": job["message"],
+            "elapsed_s": round(now - job["created_at"], 1),
+            "result": job["result"], "error": job["error"],
+        }
+
+
+def _export_dims(ratio, resolution, preset):
+    """Canvas (w, h) do export: preset manda; senão ratio + resolução."""
+    if preset:
+        return int(preset["width"]), int(preset["height"])
+    label = (resolution if isinstance(resolution, str) else "1080p") or "1080p"
+    label = label.strip().lower()
+    heights = {"720p": 720, "1080p": 1080, "4k": 2160}
+    main = heights.get(label, 1080)
+    # O rótulo é o lado maior do canvas: em 16:9 é a altura (1920x1080),
+    # em 9:16 é a largura (1080x1920), em 1:1 os dois lados.
+    if ratio in ("16/9", "16:9"):
+        w, h = int(main * 16 / 9), main
+    elif ratio in ("1/1", "1:1"):
+        w, h = main, main
+    else:
+        w, h = main, int(main * 16 / 9)
+    # libx264 (yuv420p) exige dimensões pares.
+    return w - (w % 2), h - (h % 2)
+
+
+def _run_export_ffmpeg(params, progress_cb=None):
+    """Executa o export final com ffmpeg. Retorna (dict, http_status).
+
+    params: video_path, ass_path, ratio, resolution, preset_name,
+    filter_name, mute_video_audio, extra_audio_path.
+    progress_cb(percent:int|None, stage:str): chamado com % REAL
+    (out_time_ms/duração) quando a duração é conhecida; senão não é
+    chamado com percent — o chamador mantém o estado honesto.
+    """
+    video_path = params["video_path"]
+    ass_path = params.get("ass_path")
+    ratio = params.get("ratio") or "9/16"
+    preset = None
+    if engine is not None and params.get("preset_name"):
+        preset = engine.get_export_preset(params["preset_name"])
+        if preset is None:
+            return {"status": "error",
+                    "message": f"Preset de export desconhecido: {params['preset_name']}"}, 400
+    if preset:
+        ratio = preset["ratio"]
+    w, h = _export_dims(ratio, params.get("resolution"), preset)
+    scale_filter = (engine.export_scale_filter(preset) if preset else
+                    f"scale={w}:{h}:force_original_aspect_ratio=decrease,"
+                    f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:black")
+    timestamp = int(time.time())
+    out_name = f"montanha_{Path(video_path).stem}_{timestamp}.mp4"
+    out_final = OUTPUT_DIR / out_name
+    ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
+    cmd = [ffmpeg_bin, "-y", "-i", str(video_path)]
+    has_extra_audio = bool(params.get("extra_audio_path")
+                           and os.path.exists(params["extra_audio_path"]))
+    if has_extra_audio:
+        cmd.extend(["-i", str(params["extra_audio_path"])])
+    vf_parts = [scale_filter]
+    filter_chain = ""
+    if engine is not None and isinstance(params.get("filter_name"), str) and params.get("filter_name"):
+        filter_chain = engine.get_filter_complex_chain(params["filter_name"])
+    if filter_chain:
+        vf_parts.append(filter_chain)
+    if ass_path and os.path.exists(ass_path):
+        escaped_ass = str(Path(ass_path).resolve()).replace("\\", "/").replace(":", "\\:")
+        vf_parts.append(f"subtitles='{escaped_ass}'")
+    cmd.extend(["-vf", ",".join(vf_parts)])
+    if params.get("mute_video_audio") and not has_extra_audio:
+        cmd.append("-an")
+    elif has_extra_audio:
+        cmd.extend(["-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac",
+                    "-b:a", preset["audio_bitrate"] if preset else "192k"])
+    else:
+        cmd.extend(["-c:a", "aac", "-b:a",
+                    preset["audio_bitrate"] if preset else "192k"])
+    if preset:
+        cmd.extend(["-c:v", "libx264", "-preset", preset["preset"],
+                    "-crf", str(preset["crf"]), "-b:v", preset["video_bitrate"],
+                    "-maxrate", preset["video_bitrate"],
+                    "-bufsize", str(int(preset["video_bitrate"][:-1]) * 2) + "k",
+                    "-pix_fmt", "yuv420p", "-movflags", "+faststart"])
+    else:
+        cmd.extend(["-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+                    "-pix_fmt", "yuv420p", "-movflags", "+faststart"])
+    cmd.append(str(out_final))
+    duration = 0.0
+    if engine is not None:
+        try:
+            duration = float(engine.get_video_info(str(video_path)).get("duration") or 0)
+        except Exception:
+            duration = 0.0
+    try:
+        if progress_cb is not None and duration > 0:
+            # -progress é opção de saída: vai antes do arquivo de saída.
+            # stderr vai para arquivo temporário (evita deadlock do PIPE
+            # cheio enquanto lemos o stdout de progresso).
+            import tempfile
+            prog_cmd = cmd[:-1] + ["-progress", "pipe:1", "-nostats", cmd[-1]]
+            err_tmp = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace")
+            proc = subprocess.Popen(prog_cmd, stdout=subprocess.PIPE,
+                                    stderr=err_tmp, text=True)
+            try:
+                for line in proc.stdout:
+                    line = line.strip()
+                    if line.startswith("out_time_ms="):
+                        try:
+                            ms = int(line.split("=", 1)[1])
+                            pct = min(99, max(0, int(ms / (duration * 1000) * 100)))
+                            progress_cb(pct, "renderizando")
+                        except ValueError:
+                            pass
+                proc.wait(timeout=600)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+                err_tmp.close()
+                return {"status": "error", "message": "Export excedeu o tempo limite (600s)"}, 500
+            err_tmp.seek(0)
+            err = err_tmp.read()
+            err_tmp.close()
+            if proc.returncode == 0 and out_final.exists():
+                progress_cb(100, "concluído")
+            else:
+                return {"status": "error",
+                        "message": f"Falha na renderização: {(err or '')[-400:] or 'Erro desconhecido no FFmpeg'}"}, 500
+        else:
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+            if res.returncode != 0 or not out_final.exists():
+                err_out = res.stderr[-400:] if res.stderr else "Erro desconhecido no FFmpeg"
+                return {"status": "error", "message": f"Falha na renderização: {err_out}"}, 500
+    except Exception as err:
+        return {"status": "error", "message": f"Erro na execução da renderização: {str(err)}"}, 500
+    return {
+        "status": "success",
+        "download_url": f"/download?file={urllib.parse.quote(str(out_final))}&name={urllib.parse.quote(out_name)}&download=1",
+        "stream_url": f"/stream?file={urllib.parse.quote(str(out_final))}",
+        "filename": out_name, "path": str(out_final),
+        "preset": preset["label"] if preset else None,
+        "resolution": f"{w}x{h}",
+    }, 200
+
+
+def _run_export_job(job_id, params):
+    _update_job(job_id, stage="renderizando",
+                message="Renderizando vídeo final com FFmpeg…")
+
+    def _cb(pct, stage):
+        _update_job(job_id, percent=pct, stage=stage)
+
+    try:
+        result, _status = _run_export_ffmpeg(params, progress_cb=_cb)
+    except Exception as err:  # noqa: BLE001 — job nunca pode morrer em silêncio
+        _update_job(job_id, status="error", stage="erro", message=str(err),
+                    error=str(err))
+        return
+    if result.get("status") == "success":
+        _update_job(job_id, status="done", stage="concluído", percent=100,
+                    message="Vídeo renderizado", result=result)
+    else:
+        _update_job(job_id, status="error", stage="erro",
+                    message=result.get("message", "Falha na renderização"),
+                    error=result.get("message"))
+
+
+def _run_transcribe_job(job_id, video_path, srt_out, ass_out, lang):
+    # O Whisper não expõe progresso: percent fica None de propósito.
+    _update_job(job_id, stage="carregando_modelo",
+                message="Carregando modelo Whisper…")
+    _update_job(job_id, stage="transcrevendo",
+                message="Transcrevendo áudio com Whisper…")
+    try:
+        res = engine.generate_subtitles(video_path, srt_out, ass_out,
+                                        model_size="tiny", language=lang)
+        _update_job(job_id, status="done", stage="concluído", percent=100,
+                    message="Transcrição concluída", result=res)
+    except Exception as err:  # noqa: BLE001 — job nunca pode morrer em silêncio
+        _update_job(job_id, status="error", stage="erro", message=str(err),
+                    error=str(err))
+
 
 # ---------------------------------------------------------------------------
 # Segurança — fix/seguranca-servidor-p0
@@ -409,6 +637,18 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
             self.end_headers()
             with open(index_file, "rb") as f:
                 self.wfile.write(f.read())
+            return
+
+        # F2 — Status de job assíncrono (GET, sem token: só leitura, sem
+        # dados sensíveis; job_id aleatório de 12 hex). percent pode ser
+        # null: significa "sem medida real", nunca % estimada.
+        elif parsed.path == "/api/job-status":
+            job_id = urllib.parse.parse_qs(parsed.query).get("job_id", [""])[0]
+            job = _get_job_public(job_id) if job_id else None
+            if not job:
+                self._send_json({"status": "error", "message": "Job não encontrado"}, 404)
+                return
+            self._send_json({"status": "success", "job": job})
             return
 
         # 2. TTS Voices Catalog (pt-BR Neural)
@@ -1089,6 +1329,20 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                 srt_out = str(OUTPUT_DIR / f"sub_{Path(video_path).stem}.srt")
                 ass_out = str(OUTPUT_DIR / f"sub_{Path(video_path).stem}.ass")
                 lang = body.get("language", "pt")
+                # F2: async_job=true → job com estágio honesto (Whisper não
+                # reporta %; percent fica None — ver _run_transcribe_job).
+                if body.get("async_job"):
+                    if not engine:
+                        self._send_json({"status": "error", "message": "Engine Whisper não disponível"})
+                        return
+                    job = _create_job("transcribe")
+                    t = threading.Thread(target=_run_transcribe_job,
+                                         args=(job["job_id"], video_path, srt_out, ass_out, lang),
+                                         daemon=True)
+                    t.start()
+                    self._send_json({"status": "accepted", "job_id": job["job_id"],
+                                     "message": "Transcrição iniciada — consulte /api/job-status"}, 202)
+                    return
                 if engine:
                     try:
                         res = engine.generate_subtitles(video_path, srt_out, ass_out, model_size="tiny", language=lang)
@@ -1112,6 +1366,9 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                 return
 
             # Final Video Export (Cuts + Burn Subtitles + Aspect Ratio)
+            # Final Video Export (Cuts + Burn Subtitles + Aspect Ratio)
+            # F2: presets por destino (engine.EXPORT_PRESETS) + modo assíncrono
+            # com progresso real via GET /api/job-status (async_job=true).
             elif parsed.path == "/api/export-final":
                 video_path = body.get("video_path")
                 timeline_clips = body.get("clips", [])
@@ -1120,6 +1377,8 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                 filter_name = body.get("filter_name") or ""
                 mute_video_audio = bool(body.get("mute_video_audio", False))
                 extra_audio_path = body.get("extra_audio_path") or ""
+                preset_name = body.get("export_preset") or body.get("preset") or ""
+                resolution = body.get("resolution") or ""
 
                 # Se video_path não foi informado diretamente, buscar no primeiro clipe da timeline
                 if not video_path and timeline_clips:
@@ -1134,6 +1393,9 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                     self._send_json({"status": "error", "message": "Nenhum arquivo de vídeo carregado para exportação"}, 400)
                     return
                 video_path = str(resolved_video)
+                if preset_name and engine is not None and engine.get_export_preset(preset_name) is None:
+                    self._send_json({"status": "error", "message": f"Preset de export desconhecido: {preset_name}"}, 400)
+                    return
                 if ass_path:
                     resolved_ass = _resolve_media_path(ass_path)
                     ass_path = str(resolved_ass) if resolved_ass and resolved_ass.exists() else None
@@ -1141,74 +1403,23 @@ class UnifiedMediaStudioHandler(BaseHTTPRequestHandler):
                     resolved_extra = _resolve_media_path(extra_audio_path)
                     extra_audio_path = str(resolved_extra) if resolved_extra and resolved_extra.exists() else ""
 
-                # Normalizar dimensões conforme proporção
-                scale_filter = "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black"
-                if ratio in ["16/9", "16:9"]:
-                    scale_filter = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black"
-                elif ratio in ["1/1", "1:1"]:
-                    scale_filter = "scale=1080:1080:force_original_aspect_ratio=decrease,pad=1080:1080:(ow-iw)/2:(oh-ih)/2:black"
-
-                timestamp = int(time.time())
-                out_name = f"montanha_{Path(video_path).stem}_{timestamp}.mp4"
-                out_final = OUTPUT_DIR / out_name
-
-                # Montar comando FFmpeg nativo de alta compatibilidade e performance
-                ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
-                cmd = [ffmpeg_bin, "-y"]
-
-                # Input do vídeo principal
-                cmd.extend(["-i", str(video_path)])
-
-                # Input de áudio extra se fornecido
-                has_extra_audio = bool(extra_audio_path and os.path.exists(extra_audio_path))
-                if has_extra_audio:
-                    cmd.extend(["-i", str(extra_audio_path)])
-
-                # Filtros de vídeo (Escala + Legendas se houver)
-                vf_parts = [scale_filter]
-                filter_chain = engine.get_filter_complex_chain(filter_name) if isinstance(filter_name, str) and filter_name else ""
-                if filter_chain:
-                    vf_parts.append(filter_chain)
-                if ass_path and os.path.exists(ass_path):
-                    # Escapar caminho para filtro ass/subtitles do ffmpeg
-                    escaped_ass = str(Path(ass_path).resolve()).replace("\\", "/").replace(":", "\\:")
-                    vf_parts.append(f"subtitles='{escaped_ass}'")
-
-                cmd.extend(["-vf", ",".join(vf_parts)])
-
-                # Tratamento de Áudio
-                if mute_video_audio and not has_extra_audio:
-                    cmd.append("-an")
-                elif has_extra_audio:
-                    cmd.extend(["-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "192k"])
-                else:
-                    cmd.extend(["-c:a", "aac", "-b:a", "192k"])
-
-                # Codec de vídeo universal H.264
-                cmd.extend([
-                    "-c:v", "libx264",
-                    "-preset", "veryfast",
-                    "-crf", "22",
-                    "-pix_fmt", "yuv420p",
-                    "-movflags", "+faststart",
-                    str(out_final)
-                ])
-
-                try:
-                    res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
-                    if res.returncode == 0 and out_final.exists():
-                        self._send_json({
-                            "status": "success",
-                            "download_url": f"/download?file={urllib.parse.quote(str(out_final))}&name={urllib.parse.quote(out_name)}&download=1",
-                            "stream_url": f"/stream?file={urllib.parse.quote(str(out_final))}",
-                            "filename": out_name,
-                            "path": str(out_final)
-                        })
-                    else:
-                        err_out = res.stderr[-400:] if res.stderr else "Erro desconhecido no FFmpeg"
-                        self._send_json({"status": "error", "message": f"Falha na renderização: {err_out}"}, 500)
-                except Exception as err:
-                    self._send_json({"status": "error", "message": f"Erro na execução da renderização: {str(err)}"}, 500)
+                params = {
+                    "video_path": video_path, "ass_path": ass_path,
+                    "ratio": ratio, "resolution": resolution,
+                    "preset_name": preset_name, "filter_name": filter_name,
+                    "mute_video_audio": mute_video_audio,
+                    "extra_audio_path": extra_audio_path,
+                }
+                if body.get("async_job"):
+                    job = _create_job("export")
+                    t = threading.Thread(target=_run_export_job,
+                                         args=(job["job_id"], params), daemon=True)
+                    t.start()
+                    self._send_json({"status": "accepted", "job_id": job["job_id"],
+                                     "message": "Export iniciado — consulte /api/job-status"}, 202)
+                    return
+                result, http_status = _run_export_ffmpeg(params)
+                self._send_json(result, http_status)
                 return
 
             # Save Project
