@@ -11,7 +11,7 @@
 
 ## ⚡ Visão Geral do Projeto
 
-O **Montanha Media** é um ecossistema híbrido que opera tanto localmente no smartphone (otimizado para processadores ARM64 como o MediaTek Helio G88 no Xiaomi Redmi 12 com HyperOS) quanto em ambiente serverless na **Vercel** ou servidores headless.
+O **Montanha Media** é um projeto **local-only**: roda no seu próprio aparelho ou servidor, sem nuvem serverless. Opera localmente no smartphone (otimizado para processadores ARM64 como o MediaTek Helio G88 no Xiaomi Redmi 12 com HyperOS), no Windows ou em servidores headless (VPS). **Não há deploy em nuvem serverless** — yt-dlp, FFmpeg e Whisper precisam de binários locais e de execuções longas, incompatíveis com o limite de tempo de funções serverless, e o antigo stub de API que fingia sucesso foi removido.
 
 ### 🎯 Funcionalidades Principais:
 1. **🎬 Vídeo, Transcrição & Legendas (.SRT):**
@@ -43,24 +43,36 @@ montanha-studio/
 │   ├── favicon.svg         # Favicon vetorial com gradiente Apple
 │   ├── favicon.ico         # Ícone de compatibilidade
 │   └── manifest.json       # PWA Manifest para instalação
-├── api/                    # Serverless Functions (Deploy Vercel)
-│   └── index.py            # API Gateway para execução em nuvem
 ├── app/                    # App Android (Gradle)
 │   └── src/main/java/.../MainActivity.kt  # WebView nativa
 ├── server.py               # Servidor local Python para Termux (Porta 8080)
-├── vercel.json             # Configuração de rotas e build da Vercel
 ├── package.json            # Metadados do projeto
 └── README.md               # Documentação técnica completa
 ```
 
 ---
 
+## 🚀 Como Executar Localmente (Windows)
+
+1. Clone o repositório:
+```bash
+git clone https://github.com/Coach-Montanha/montanha-media-lab.git
+cd montanha-media-lab
+```
+
+2. Inicie o servidor local:
+```bash
+python server.py
+```
+
+3. Abra no navegador o endereço impresso no log (por padrão `http://127.0.0.1:4190` no Windows).
+
 ## 🚀 Como Executar Localmente (Android / Termux)
 
 1. Clone ou copie a pasta para o seu Termux:
 ```bash
-git clone https://github.com/SEU_USUARIO/montanha-studio.git
-cd montanha-studio
+git clone https://github.com/Coach-Montanha/montanha-media-lab.git
+cd montanha-media-lab
 ```
 
 2. Inicie o estúdio local:
@@ -71,6 +83,10 @@ python server.py
 
 3. Abra o aplicativo instalado **Montanha Studio** ou acesse no navegador:  
 👉 `http://localhost:8080`
+
+## ☁️ Acesso Remoto via VPS Oracle
+
+Para acessar o estúdio fora da sua rede, o caminho é uma VPS (não há deploy serverless). O script `setup_oracle_vps.sh` provisiona um Ubuntu com Python, FFmpeg, Git, venv, cloudflared e serviço systemd. **Gap conhecido, ainda não corrigido:** o script aponta para um `app.py` que não existe neste projeto e para o diretório `/opt/montanha-video-studio`, divergentes do `server.py` deste projeto, e não instala `faster-whisper` nem `edge-tts` — antes de usar, ajuste esses três pontos no script. (A porta 4190 do script coincide com o padrão do `server.py` no Windows; no Termux/Linux o padrão é 8080.) Um proxy real para a VPS exige a VPS ligada e configurada; isso está fora desta frente.
 
 ---
 
@@ -87,14 +103,6 @@ python server.py
 - **Download só de TikTok, Instagram e YouTube** (e CDNs deles); hosts e IPs privados são bloqueados e falha do yt-dlp retorna erro honesto, sem baixar a página como `.mp4`.
 - **Upload limitado** a 500 MB por padrão (`MONTANHA_MAX_UPLOAD_MB=...`) e só a extensões de mídia; arquivo com nome repetido é renomeado, nunca sobrescrito.
 - **Assinatura do APK (CI):** o workflow usa um keystore estável via GitHub Secrets — cadastre em **Settings > Secrets and variables > Actions**: `ANDROID_KEYSTORE_BASE64` (keystore em base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Sem os secrets, o job de assinatura falha de propósito (não gera keystore novo). Gere o keystore **uma vez** localmente, guarde backup fora do repo e **nunca** commite o arquivo.
-
----
-
-## ☁️ Deploy na Vercel (1 Clique)
-
-1. Faça o fork ou envie este repositório para o seu **GitHub**.
-2. Conecte o repositório na **Vercel** (`New Project > Import`).
-3. O arquivo [`vercel.json`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/montanha-studio/vercel.json) já está configurado para entregar o frontend estático e as rotas de API automaticamente com zero configurações adicionais.
 
 ---
 
