@@ -39,16 +39,28 @@ O **Montanha Media** é um projeto **local-only**: roda no seu próprio aparelho
 ```text
 montanha-studio/
 ├── public/                 # Interface Web Apple HIG & Assets estáticos
-│   ├── index.html          # Frontend responsivo com Glassmorphism
+│   ├── index.html          # Frontend (HTML estático; JS/CSS separados)
+│   ├── css/                # tailwind-lite.css, icons.css, animations.css (locais, offline)
+│   ├── js/                 # 01-core, 02-subtitles, 03-dock-tts-timeline, 04-suite, 05-clipchamp-inshot, 06-audio-init
+│   ├── theme.css           # Design system (tokens verde-profundo/dourado)
 │   ├── favicon.svg         # Favicon vetorial com gradiente Apple
 │   ├── favicon.ico         # Ícone de compatibilidade
 │   └── manifest.json       # PWA Manifest para instalação
+├── scripts/
+│   └── sync-studio-front.sh # Sincroniza public/ -> app/.../studio/ (única fonte de verdade)
 ├── app/                    # App Android (Gradle)
 │   └── src/main/java/.../MainActivity.kt  # WebView nativa
 ├── server.py               # Servidor local Python para Termux (Porta 8080)
 ├── package.json            # Metadados do projeto
 └── README.md               # Documentação técnica completa
 ```
+
+> **F1 (fundação):** o front não usa mais CDN — Tailwind, fontes e ícones
+> são locais (`public/css/`), o HTML é servido com `no-cache` e os assets
+> com `Cache-Control: public, max-age=86400` + ETag (304). Depois de editar
+> qualquer arquivo em `public/`, rode `bash scripts/sync-studio-front.sh`
+> para espelhar no app Android. Pendências da F1 (vendorização real do
+> Font Awesome/fontes, APK v1.0.0 a verificar): ver `PENDENCIAS-F1.md`.
 
 ---
 
@@ -86,7 +98,7 @@ python server.py
 
 ## ☁️ Acesso Remoto via VPS Oracle
 
-Para acessar o estúdio fora da sua rede, o caminho é uma VPS (não há deploy serverless). O script `setup_oracle_vps.sh` provisiona um Ubuntu com Python, FFmpeg, Git, venv, cloudflared e serviço systemd. **Gap conhecido, ainda não corrigido:** o script aponta para um `app.py` que não existe neste projeto e para o diretório `/opt/montanha-video-studio`, divergentes do `server.py` deste projeto, e não instala `faster-whisper` nem `edge-tts` — antes de usar, ajuste esses três pontos no script. (A porta 4190 do script coincide com o padrão do `server.py` no Windows; no Termux/Linux o padrão é 8080.) Um proxy real para a VPS exige a VPS ligada e configurada; isso está fora desta frente.
+Para acessar o estúdio fora da sua rede, o caminho é uma VPS (não há deploy serverless). O script `setup_oracle_vps.sh` provisiona um Ubuntu com Python, FFmpeg, Git, venv, cloudflared e serviço systemd — ele clona o repo em `/opt/montanha-media-lab`, instala `faster-whisper` e `edge-tts` e roda `server.py` na porta 4190 (corrigido na F1; o gap antigo apontava para um `app.py` inexistente). Um proxy real para a VPS exige a VPS ligada e configurada; isso está fora desta frente.
 
 ---
 
