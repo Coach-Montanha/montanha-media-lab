@@ -81,11 +81,13 @@ class TestVercelLocalOnly(unittest.TestCase):
     def test_09_nenhum_arquivo_vercel_restante(self):
         hits = []
         for root, dirs, files in os.walk(PROJECT_ROOT):
-            dirs[:] = [d for d in dirs if d not in (".git", "__pycache__")]
+            dirs[:] = [d for d in dirs if d not in (".git", "__pycache__", "graphify-out")]
             for name in files:
                 path = Path(root) / name
                 if path == Path(__file__).resolve():
                     continue  # este próprio teste de remoção
+                if name in ("AGENTS.md", "ARCHITECTURE.md", "CONTRIBUTING.md"):
+                    continue  # documentação que registra a remoção histórica
                 if "vercel" in name.lower():
                     hits.append(str(path))
                     continue

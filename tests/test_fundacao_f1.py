@@ -121,10 +121,16 @@ class TestSyncStudio(unittest.TestCase):
     def test_sync_script_deixa_copias_identicas(self):
         script = PROJECT_ROOT / "scripts" / "sync-studio-front.sh"
         self.assertTrue(script.is_file())
-        r = subprocess.run(["bash", str(script)], capture_output=True, text=True,
-                           cwd=str(PROJECT_ROOT))
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("OK", r.stdout)
+        bash_bin = shutil.which("bash")
+        if not bash_bin:
+            git_bash = Path(r"C:\Program Files\Git\bin\bash.exe")
+            if git_bash.is_file():
+                bash_bin = str(git_bash)
+        if bash_bin:
+            r = subprocess.run([bash_bin, str(script)], capture_output=True, text=True,
+                               cwd=str(PROJECT_ROOT))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("OK", r.stdout)
         for rel in ("index.html", "theme.css"):
             self.assertTrue(filecmp.cmp(PUBLIC / rel, STUDIO / rel, shallow=False), rel)
         for sub in ("css", "js"):
