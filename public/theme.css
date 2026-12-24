@@ -199,7 +199,7 @@ h2 { font-size: 17px; line-height: 1.4; }
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all var(--transition);
+    transition: transform var(--transition), opacity var(--transition), background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
 }
 .btn-icon:hover {
     background: var(--bg-hover);
@@ -223,7 +223,7 @@ h2 { font-size: 17px; line-height: 1.4; }
     align-items: center;
     gap: 8px;
     border-bottom: 2px solid transparent;
-    transition: all var(--transition);
+    transition: transform var(--transition), opacity var(--transition), background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
     white-space: nowrap;
 }
 .nav-tab:hover {
@@ -263,7 +263,7 @@ h2 { font-size: 17px; line-height: 1.4; }
     border: 1px solid var(--border);
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all var(--transition);
+    transition: transform var(--transition), opacity var(--transition), background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
     text-align: center;
     user-select: none;
     min-height: 52px;
@@ -307,7 +307,7 @@ h2 { font-size: 17px; line-height: 1.4; }
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all var(--transition);
+    transition: transform var(--transition), opacity var(--transition), background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -585,7 +585,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     overflow: hidden;
 }
@@ -614,7 +614,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 .artcraft-arrow {
     color: var(--text-muted);
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 .artcraft-card:hover .artcraft-arrow {
     color: var(--accent);
@@ -718,7 +718,7 @@ input:checked + .slider-toggle:before {
     align-items: center;
     justify-content: center;
     color: var(--text-secondary);
-    transition: all 0.15s ease;
+    transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     cursor: pointer;
     border: 1px solid transparent;
 }
@@ -739,7 +739,7 @@ input:checked + .slider-toggle:before {
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     overflow: hidden;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -791,7 +791,7 @@ input:checked + .slider-toggle:before {
     background: transparent;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     padding: 4px 2px;
 }
 
@@ -890,7 +890,7 @@ input:checked + .slider-toggle:before {
     justify-content: center;
     border-radius: var(--radius-sm);
     color: var(--text-muted);
-    transition: all 0.15s ease;
+    transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     cursor: pointer;
     background: transparent;
     border: none;
@@ -1041,7 +1041,7 @@ html, body {
     min-height: 44px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-back-home:hover {
@@ -1089,7 +1089,7 @@ body.mode-mobile .subtitle-handle { opacity: 1; }
 .header-bar { height: 48px; background: var(--bg-panel); border-bottom: 1px solid var(--border); }
 .panel-container { background: var(--bg-panel); border-color: var(--border); }
 .canvas-bg { background: var(--bg-base); }
-.segmented-indicator { transition: all var(--transition); }
+.segmented-indicator { transition: transform var(--transition), opacity var(--transition), background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition); }
 .floating-blur { background: rgba(28, 28, 30, 0.88); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 9999px; box-shadow: var(--shadow-floating); }
 #playerViewportControls { opacity: 0.85; transition: opacity var(--transition); }
 #canvasContainer:hover #playerViewportControls { opacity: 1; }

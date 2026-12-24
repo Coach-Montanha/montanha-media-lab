@@ -34,3 +34,5 @@ release_apks/
 local.properties
 
 exports/
+# Pasta portable local (nao subir para o GitHub)
+Portable/
