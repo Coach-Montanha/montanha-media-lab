@@ -18,10 +18,10 @@
   body.mode-desktop #mainSuiteTabs .tool-pill-btn {
     width: auto; min-width: 44px; min-height: 44px; padding: 0 10px; flex: 0 0 auto;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    font-size: 13px; font-weight: 600; white-space: nowrap;
+    font-size: 15px; font-weight: 600; white-space: nowrap;
   }
   body.mode-desktop #btnUploadDropdown,
-  body.mode-desktop header .btn-primary { min-height: 44px; font-size: 13px; white-space: nowrap; }
+  body.mode-desktop header .btn-primary { min-height: 48px; font-size: 15px; white-space: nowrap; }
   body.mode-desktop #exportLabel { display: inline !important; }
   body.mode-desktop #localBadge { display: none !important; }
   @media (min-width: 1700px) { body.mode-desktop #localBadge { display: flex !important; } }
@@ -32,14 +32,14 @@
     width: 100%; min-height: 0; overflow: hidden;
   }
   body.mode-desktop #clipchampVerticalDock {
-    width: 72px; flex: 0 0 72px; display: flex; flex-direction: column;
+    width: 88px; flex: 0 0 88px; display: flex; flex-direction: column;
     align-items: center; gap: 6px; padding: 10px 6px; overflow-y: auto;
   }
   body.mode-desktop #clipchampVerticalDock .dock-tool-btn {
-    width: 60px; min-height: 58px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 4px; font-size: 11px;
+    width: 76px; min-height: 62px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px; font-size: 14px;
   }
-  body.mode-desktop #clipchampVerticalDock .dock-tool-btn span { font-size: 11px !important; }
+  body.mode-desktop #clipchampVerticalDock .dock-tool-btn span { font-size: 14px !important; line-height: 1.25; }
 
   body.mode-desktop #clipchampDrawer {
     width: clamp(280px, 24vw, 340px); min-width: 240px; max-width: 520px;
@@ -47,7 +47,7 @@
   }
   body.mode-desktop #clipchampDrawer.drawer-collapsed { display: none !important; }
   body.mode-desktop #drawerContent { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-  body.mode-desktop #drawerTitle { font-size: 14px; }
+  body.mode-desktop #drawerTitle { font-size: 17px; }
   body.mode-desktop .resizer-v { flex: 0 0 4px; }
 
   /* Centro: prévia em cima, timeline embaixo, largura toda do centro */
@@ -69,7 +69,7 @@
   }
   body.mode-desktop #btnAspectDropdown,
   body.mode-desktop #btnTopCcTranscribe,
-  body.mode-desktop #btnFitCover { min-height: 40px; font-size: 13px; padding: 0 12px; }
+  body.mode-desktop #btnFitCover { min-height: 44px; font-size: 15px; padding: 0 14px; }
 
   /* Prévia: proporção respeitada, nunca maior que a área disponível */
   body.mode-desktop #playerFrame {
@@ -104,44 +104,46 @@
   body.mode-desktop #bottomTimelineToolbar .btn-icon {
     width: 40px; height: 40px; min-width: 40px; min-height: 40px;
   }
-  body.mode-desktop #btnSplit { min-height: 44px; padding: 0 16px; font-size: 13px; white-space: nowrap; }
+  body.mode-desktop #btnSplit { min-height: 48px; padding: 0 18px; font-size: 15px; white-space: nowrap; }
   body.mode-desktop #btnPlayPause { width: 44px; height: 44px; min-width: 44px; }
-  body.mode-desktop #timelineTimecode { font-size: 14px; white-space: nowrap; }
+  body.mode-desktop #timelineTimecode { font-size: 16px; white-space: nowrap; }
+  body.mode-desktop #selectedClipBadge { font-size: 14px; white-space: nowrap; }
   body.mode-desktop #timelineTracksArea { flex: 1 1 auto; min-height: 0; overflow: auto; }
-  body.mode-desktop #timelineTracksArea .w-36 { width: 132px; min-height: 40px; font-size: 11px; }
+  body.mode-desktop #timelineTracksArea .w-36 { width: 148px; min-width: 148px; min-height: 44px; font-size: 14px; }
 
   /* Inspetor e dock direito */
   body.mode-desktop #rightInspectorPanel {
-    width: 300px; min-width: 280px; max-width: 340px; flex: 0 0 auto;
-    flex-direction: column; overflow: hidden; font-size: 13px;
+    width: 320px !important; min-width: 300px !important; max-width: 360px; flex: 0 0 auto;
+    flex-direction: column; overflow: hidden; font-size: 16px;
   }
   body.mode-desktop #rightInspectorPanel:not(.hidden) { display: flex; }
   body.mode-desktop #clipchampRightDock {
-    width: 64px; flex: 0 0 64px; display: flex; flex-direction: column;
+    width: 92px; flex: 0 0 92px; display: flex; flex-direction: column;
     align-items: center; gap: 6px; padding: 10px 4px; overflow-y: auto;
   }
   body.mode-desktop #clipchampRightDock .right-dock-btn {
-    width: 56px; min-height: 56px; display: flex; flex-direction: column;
+    width: 82px; min-height: 62px; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 3px;
   }
-  body.mode-desktop #clipchampRightDock .right-dock-btn span { font-size: 10px !important; }
+  body.mode-desktop #clipchampRightDock .right-dock-btn span { font-size: 14px !important; line-height: 1.25; }
 
   /* Notebook menor (1366px): encolhe o acessório, nunca a timeline */
   @media (max-width: 1500px) {
     body.mode-desktop #headerLogo { display: none !important; }
     body.mode-desktop #libraryLabel { display: none !important; }
     body.mode-desktop #clipchampDrawer { width: 300px; }
-    body.mode-desktop #mainSuiteTabs .tool-pill-btn { padding: 0 8px; font-size: 12px; }
+    body.mode-desktop #mainSuiteTabs .tool-pill-btn { padding: 0 10px; font-size: 15px; }
+    body.mode-desktop #mainSuiteTabs .tool-pill-btn i { display: none; }
   }
   @media (max-width: 1100px) {
     body.mode-desktop #mainSuiteTabs .tab-label { display: none; }
     body.mode-desktop #clipchampDrawer { width: 260px; min-width: 240px; }
-    body.mode-desktop #clipchampVerticalDock { width: 60px; flex-basis: 60px; }
-    body.mode-desktop #clipchampRightDock { width: 52px; flex-basis: 52px; }
+    body.mode-desktop #clipchampVerticalDock { width: 76px; flex-basis: 76px; }
+    body.mode-desktop #clipchampRightDock { width: 80px; flex-basis: 80px; }
     body.mode-desktop #currentVideoTitle { max-width: 90px !important; }
     body.mode-desktop #desktopLayout { position: relative; }
     body.mode-desktop #rightInspectorPanel {
-      position: absolute; top: 0; bottom: 0; right: 52px; z-index: 40;
+      position: absolute; top: 0; bottom: 0; right: 80px; z-index: 40;
       box-shadow: -12px 0 32px rgba(0,0,0,0.55);
     }
     body.mode-desktop #canvasContainer > .absolute.top-3 { max-width: 96%; overflow-x: auto; }
@@ -149,4 +151,54 @@
   @supports not (width: 1cqw) {
     body.mode-desktop #playerFrame { width: auto; height: 100%; max-width: 100%; }
   }
+
+  /* Tipografia de leitura no notebook (pedido do Coach, 2026-12-26):
+     fonte grande e visível, como numa conversa — texto principal
+     ~16px, rótulos e botões 14–15px no mínimo, títulos maiores.
+     As utilitárias de px fixo (text-[8..11px], text-xs) são
+     remapeadas só aqui dentro: telefone/APK não muda. Painéis rolam
+     na vertical em vez de encolher a fonte. */
+  body.mode-desktop {
+    font-size: 16px; line-height: 1.5;
+    --text-secondary: #C9C9CE;
+    --text-muted: #B3B3B8;
+  }
+  body.mode-desktop h1 { font-size: 24px; }
+  body.mode-desktop h2 { font-size: 20px; }
+  body.mode-desktop h3 { font-size: 18px; }
+  body.mode-desktop .text-\[8px\],
+  body.mode-desktop .text-\[9px\],
+  body.mode-desktop .text-\[10px\],
+  body.mode-desktop .text-\[11px\] { font-size: 14px; line-height: 1.45; }
+  body.mode-desktop .text-xs { font-size: 15px; line-height: 1.45; }
+  body.mode-desktop .text-sm { font-size: 16px; line-height: 1.5; }
+  body.mode-desktop .text-base { font-size: 17px; line-height: 1.5; }
+  body.mode-desktop .label-caps { font-size: 14px; }
+  body.mode-desktop .nav-tab { font-size: 15px; min-height: 44px; padding: 0 10px; }
+  body.mode-desktop .segmented-item { font-size: 15px; min-height: 44px; }
+  body.mode-desktop button,
+  body.mode-desktop input,
+  body.mode-desktop select,
+  body.mode-desktop textarea { font-size: 15px; }
+  body.mode-desktop .btn-primary,
+  body.mode-desktop .btn-secondary,
+  body.mode-desktop .btn-ai { font-size: 15px; min-height: 48px; }
+  /* Painéis com rolagem própria: fonte grande sem estourar a grade */
+  body.mode-desktop #clipchampDrawer { font-size: 16px; }
+  body.mode-desktop #drawerContent { overflow-y: auto; overflow-x: hidden; }
+  body.mode-desktop #rightInspectorPanel > div:first-child {
+    height: auto; min-height: 52px; flex-wrap: wrap;
+  }
+  body.mode-desktop #rightInspectorPanel .nav-tab i { margin-right: 4px; }
+  @media (max-width: 1500px) {
+    /* Inspetor: some o ícone das abas, o rótulo continua 15px */
+    body.mode-desktop #rightInspectorPanel .nav-tab i { display: none; }
+    /* Toolbar da timeline: o badge do clipe sai antes de apertar o resto */
+    body.mode-desktop #selectedClipBadge { display: none; }
+  }
+  /* Exceções nomeadas: contadores dentro de botão-ícone de 40px */
+  body.mode-desktop #undoCount,
+  body.mode-desktop #redoCount { font-size: 12px !important; }
+  body.mode-desktop #needleTimecode { font-size: 14px; }
+  body.mode-desktop .job-status-bar { font-size: 14px; }
 }

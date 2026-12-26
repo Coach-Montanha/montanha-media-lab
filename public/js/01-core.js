@@ -35,6 +35,74 @@
         let ttsLastDuration = 0;
         let isRestoringHistory = false;
 
+
+        // [ponteiro-puro:inicio]
+        // Posição: uma única fonte de verdade — o currentTime do vídeo
+        // dono do modo (studio no desktop, mobile no telefone). A agulha
+        // só lê essa posição; seek do usuário manda e troca a seleção
+        // para o clipe que contém o ponto, nunca é desfeito pela guarda.
+        function clipIndexAtTime(clipsList, t) {
+            if (!clipsList || clipsList.length === 0 || isNaN(t)) return -1;
+            for (let i = 0; i < clipsList.length; i++) {
+                const c = clipsList[i];
+                const isLast = i === clipsList.length - 1;
+                if (t >= c.start && (t < c.end || (isLast && t <= c.end))) return i;
+            }
+            return -1;
+        }
+
+        function resolvePlayback(clipsList, selectedIdx, cur, isPlaying, eventType) {
+            if (!clipsList || clipsList.length === 0) {
+                return { action: 'none', clipIdx: selectedIdx, time: cur };
+            }
+            if (eventType === 'ended') {
+                if (selectedIdx + 1 < clipsList.length) {
+                    return { action: 'next', clipIdx: selectedIdx + 1, time: clipsList[selectedIdx + 1].start };
+                }
+                return { action: 'reset', clipIdx: 0, time: clipsList[0].start };
+            }
+            const containing = clipIndexAtTime(clipsList, cur);
+            if (containing !== -1) {
+                // Dentro de um clipe: a seleção acompanha a posição, sem seek.
+                return {
+                    action: containing !== selectedIdx ? 'select' : 'none',
+                    clipIdx: containing, time: cur
+                };
+            }
+            if (!isPlaying) {
+                // Pausado fora de clipe = seek/ajuste do usuário. Não desfaz.
+                return { action: 'none', clipIdx: selectedIdx, time: cur };
+            }
+            // Tocando em vão entre clipes: pula para o próximo trecho.
+            for (let i = 0; i < clipsList.length; i++) {
+                if (clipsList[i].start > cur) {
+                    return { action: 'seek', clipIdx: i, time: clipsList[i].start };
+                }
+            }
+            // Tocando depois do fim do último clipe: para e volta ao início.
+            return { action: 'reset', clipIdx: 0, time: clipsList[0].start };
+        }
+        // Clipe dividido: start = tempo na fonte. Clipe anexado de
+        // outro arquivo: start = offset na timeline e sourceStart = 0.
+        // Sem separar os dois, buscar c.start dentro do arquivo novo
+        // joga para o fim dele e o clipe nunca toca.
+        function clipSourceStart(c) {
+            if (!c) return 0;
+            return (typeof c.sourceStart === 'number') ? c.sourceStart : c.start;
+        }
+        function timelineToSource(clipsList, t) {
+            const idx = clipIndexAtTime(clipsList, t);
+            if (idx === -1) return { clipIdx: -1, sourceTime: t };
+            const c = clipsList[idx];
+            return { clipIdx: idx, sourceTime: clipSourceStart(c) + (t - c.start) };
+        }
+        function sourceToTimeline(clipsList, clipIdx, sourceTime) {
+            const c = clipsList && clipsList[clipIdx];
+            if (!c) return sourceTime;
+            return c.start + (sourceTime - clipSourceStart(c));
+        }
+        // [ponteiro-puro:fim]
+
         // Save History (Undo / Redo)
         function saveHistory() {
             if (isRestoringHistory) return;
@@ -428,13 +496,26 @@
 
             if (mobVid) {
                 mobVid.ontimeupdate = () => {
-                    const cur = mobVid.currentTime;
+                    // Desktop: quem manda no relógio é o studioVideo. O
+                    // espelho mobile não escreve timecode nem busca no
+                    // studio — dois donos disputando era parte da falha.
+                    if (currentMode !== 'mobile') return;
+                    const cur = sourceToTimeline(clips, selectedClipIndex, mobVid.currentTime);
                     updateTimecodeDisplay(cur);
                     updateMobilePlayheadPosition(cur);
                     updateLiveSubtitles(cur);
                     if (vid && Math.abs(vid.currentTime - cur) > 0.3) {
                         vid.currentTime = cur;
                     }
+                    handleClipPlayback(mobVid, cur, 'timeupdate');
+                };
+                mobVid.onended = () => {
+                    if (currentMode === 'mobile') handleClipPlayback(mobVid, mobVid.currentTime, 'ended');
+                };
+                mobVid.onseeked = () => {
+                    if (currentMode !== 'mobile') return;
+                    updateTimecodeDisplay(mobVid.currentTime);
+                    updateMobilePlayheadPosition(mobVid.currentTime);
                 };
                 mobVid.onplay = () => {
                     const btn = document.getElementById('btnPlayPause');
@@ -459,47 +540,25 @@
             }
 
             vid.ontimeupdate = () => {
-                const cur = vid.currentTime;
+                if (currentMode === 'mobile') return; // dono do relógio é o mobile
+                const cur = sourceToTimeline(clips, selectedClipIndex, vid.currentTime);
                 updateTimecodeDisplay(cur);
                 updatePlayheadPosition();
                 updateLiveSubtitles(cur);
-
-                if (mobVid && mobVid.src && Math.abs(mobVid.currentTime - cur) > 0.3) {
-                    mobVid.currentTime = cur;
+                if (mobVid && mobVid.src && Math.abs(mobVid.currentTime - vid.currentTime) > 0.3) {
+                    mobVid.currentTime = vid.currentTime;
                 }
+                handleClipPlayback(vid, cur, 'timeupdate');
+            };
 
-                // CONTROLE PRECISO DE EDIÇÃO: Respeita os cortes e clipes apagados
-                if (clips && clips.length > 0 && selectedClipIndex < clips.length) {
-                    const c = clips[selectedClipIndex];
-                    if (c) {
-                        // Se o cursor estiver antes do ponto de corte inicial:
-                        if (cur < c.start - 0.1) {
-                            vid.currentTime = c.start;
-                            return;
-                        }
-                        // Se atingiu o ponto de corte final deste clipe:
-                        if (cur >= c.end) {
-                            if (selectedClipIndex + 1 < clips.length) {
-                                // Pula imediatamente para o próximo clipe (ignora trecho cortado/apagado)
-                                selectClip(selectedClipIndex + 1);
-                                const nextC = clips[selectedClipIndex];
-                                if (nextC.url && vid.src !== nextC.url && !vid.src.endsWith(nextC.url)) {
-                                    vid.src = nextC.url;
-                                    vid.load();
-                                }
-                                vid.currentTime = nextC.start;
-                                if (!vid.paused) vid.play().catch(()=>{});
-                            } else {
-                                // Fim da reprodução de todos os clipes
-                                vid.pause();
-                                selectClip(0);
-                                vid.currentTime = clips[0].start;
-                                const btn = document.getElementById('btnPlayPause');
-                                if (btn) btn.innerHTML = '<i class="fa-solid fa-play text-xs ml-0.5"></i>';
-                            }
-                        }
-                    }
-                }
+            // Fim do arquivo sem timeupdate final: sem isto a agulha
+            // ficava parada no fim e não voltava (print do Coach).
+            vid.onended = () => {
+                if (currentMode !== 'mobile') handleClipPlayback(vid, vid.currentTime, 'ended');
+            };
+            vid.onseeked = () => {
+                updateTimecodeDisplay(vid.currentTime);
+                updatePlayheadPosition();
             };
 
             vid.onloadedmetadata = () => {
@@ -553,11 +612,11 @@
                 const offset = (targetRect.left - areaRect.left) + trackArea.scrollLeft;
                 if (offset > 0) return Math.round(offset);
             }
-            return 164; // Fallback: px-3 (12px) + w-36 (144px) + space-x-2 (8px) = 164px
+            return 168; // Fallback: px-3 (12px) + rótulo da trilha (148px) + space-x-2 (8px)
         }
 
         // Timeline Layout Offset Constant
-        const TRACK_START_OFFSET = 164;
+        const TRACK_START_OFFSET = 168;
 
         // Timeline Clipboard System (Cortar [Ctrl+X], Copiar [Ctrl+C], Colar [Ctrl+V])
         let timelineClipboard = null;
@@ -605,6 +664,8 @@
                 const dur = Math.max(1, (source.end - source.start) || 3);
                 const newClip = {
                     id: 'clip_paste_' + Date.now(),
+                    sourceStart: clipSourceStart(source),
+                    url: source.url,
                     start: playheadTime,
                     end: playheadTime + dur,
                     label: (source.label || 'Clipe') + ' (Cópia)'
@@ -743,7 +804,6 @@
             const width = Math.max(100, stripRect.width - (padding * 2));
             const leftPos = padding + (pct * width);
             needle.style.left = `${leftPos}px`;
-            updateMobilePlayheadPosition(vid.currentTime);
         }
 
         function updatePlayheadPosition() {
@@ -754,7 +814,8 @@
             if (!vid || !needle || !trackArea) return;
 
             const total = currentVideoDuration || 1;
-            const pct = Math.min(1, Math.max(0, vid.currentTime / total));
+            const timelineTime = sourceToTimeline(clips, selectedClipIndex, vid.currentTime);
+            const pct = Math.min(1, Math.max(0, timelineTime / total));
             const offset = getTrackStartOffset();
             const availableWidth = Math.max(300, (trackArea.clientWidth - offset - 40) * timelineZoom);
             const leftPos = offset + (pct * availableWidth);
@@ -762,7 +823,7 @@
             needle.style.left = `${leftPos}px`;
             const badge = document.getElementById('needleTimecode');
             if (badge) {
-                const t = vid.currentTime;
+                const t = timelineTime;
                 const m = Math.floor(t / 60);
                 const s = (t % 60).toFixed(2);
                 badge.innerText = `${String(m).padStart(2, '0')}:${s.padStart(5, '0')}`;
@@ -780,6 +841,95 @@
             }
         }
 
+        // Guarda de clipes: só age tocando (transição/fim) ou no ended.
+        // Seek pausado do usuário nunca é desfeito.
+        function handleClipPlayback(vidEl, cur, eventType) {
+            if (!clips || clips.length === 0) return;
+            const wasPlaying = !vidEl.paused || eventType === 'ended';
+            const r = resolvePlayback(clips, selectedClipIndex, cur, !vidEl.paused, eventType);
+            if (r.action === 'none') return;
+            if (r.action === 'select') {
+                const prev = clips[selectedClipIndex];
+                const next = clips[r.clipIdx];
+                selectedClipIndex = r.clipIdx;
+                if (next && next.url && prev && next.url !== prev.url) {
+                    // Clipe de outro arquivo: carrega e entra no início dele.
+                    selectClip(r.clipIdx);
+                    if (wasPlaying && eventType !== 'ended') {
+                        vidEl.play().catch(() => {});
+                    }
+                } else {
+                    renderTimelineClips();
+                }
+                return;
+            }
+            if (r.action === 'seek') {
+                selectedClipIndex = r.clipIdx;
+                vidEl.currentTime = r.time;
+                renderTimelineClips();
+                updatePlayheadPosition();
+                return;
+            }
+            if (r.action === 'next') {
+                selectClip(r.clipIdx);
+                const owner = currentMode === 'mobile'
+                    ? document.getElementById('mobileVideo')
+                    : document.getElementById('studioVideo');
+                if (owner && !(clips[r.clipIdx] && clips[r.clipIdx].isImage)) {
+                    owner.play().catch(() => {});
+                }
+                updatePlayheadPosition();
+                return;
+            }
+            if (r.action === 'reset') {
+                // Fim de todos os clipes: para e volta ao início, com a
+                // agulha e o timecode no lugar certo na hora.
+                const desk = document.getElementById('studioVideo');
+                const mob = document.getElementById('mobileVideo');
+                if (desk) desk.pause();
+                if (mob) mob.pause();
+                selectClip(0);
+                if (desk) desk.currentTime = r.time;
+                if (mob && mob.src) mob.currentTime = r.time;
+                updateTimecodeDisplay(r.time);
+                updatePlayheadPosition();
+                const btn = document.getElementById('btnPlayPause');
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-play text-xs ml-0.5"></i>';
+                try { isMobilePlaying = false; } catch (e) {}
+                const inshotBtn = document.getElementById('inshotPlayBtn');
+                if (inshotBtn) inshotBtn.innerHTML = '<i class="fa-solid fa-play text-base ml-0.5"></i>';
+            }
+        }
+
+        // Seek único: vídeo, agulha, timecode e seleção vão juntos.
+        function seekToTimelineTime(t) {
+            const total = currentVideoDuration || 0;
+            const clamped = Math.max(0, total > 0 ? Math.min(total, t) : t);
+            const conv = timelineToSource(clips, clamped);
+            const idx = conv.clipIdx;
+            if (idx !== -1 && idx !== selectedClipIndex) {
+                selectedClipIndex = idx;
+                renderTimelineClips();
+            }
+            const target = idx !== -1 ? clips[idx] : null;
+            const desk = document.getElementById('studioVideo');
+            const mob = document.getElementById('mobileVideo');
+            [desk, mob].forEach(el => {
+                if (!el) return;
+                if (target && target.url && !target.isImage &&
+                    el.src !== target.url && !el.src.endsWith(target.url)) {
+                    el.src = target.url;
+                    el.load();
+                }
+                if (el.src) el.currentTime = conv.sourceTime;
+            });
+            updateTimecodeDisplay(clamped);
+            updatePlayheadPosition();
+            if (currentMode === 'mobile') updateMobilePlayheadPosition(clamped);
+            updateSelectedBadge();
+            return clamped;
+        }
+
         function seekByRulerClick(e) {
             const ruler = document.getElementById('timelineRuler');
             const trackArea = document.getElementById('timelineTracksArea');
@@ -792,8 +942,7 @@
             const pct = Math.min(1, Math.max(0, clickX / availableWidth));
             const seekTime = pct * (currentVideoDuration || 1);
 
-            document.getElementById('studioVideo').currentTime = seekTime;
-            updatePlayheadPosition();
+            seekToTimelineTime(seekTime);
         }
 
         function seekByTimelineClick(e) {
@@ -808,8 +957,7 @@
             const pct = Math.min(1, Math.max(0, clickX / availableWidth));
             const seekTime = pct * (currentVideoDuration || 1);
 
-            document.getElementById('studioVideo').currentTime = seekTime;
-            updatePlayheadPosition();
+            seekToTimelineTime(seekTime);
         }
 
         function seekByMobileTimeline(e) {
@@ -818,8 +966,7 @@
             const clickX = e.clientX - rect.left;
             const pct = Math.min(1, Math.max(0, clickX / rect.width));
             const seekTime = pct * (currentVideoDuration || 1);
-            document.getElementById('studioVideo').currentTime = seekTime;
-            document.getElementById('mobileVideo').currentTime = seekTime;
+            seekToTimelineTime(seekTime);
         }
 
         function startNeedleDrag(e) {
@@ -837,8 +984,7 @@
                 const pct = Math.min(1, Math.max(0, offsetX / availableWidth));
                 const seekTime = pct * (currentVideoDuration || 1);
 
-                document.getElementById('studioVideo').currentTime = seekTime;
-                updatePlayheadPosition();
+                seekToTimelineTime(seekTime);
             }
 
             function onNeedleUp() {
@@ -988,8 +1134,11 @@ function renderTimelineClips() {
                     });
 
                     if (!snapped) hideMagneticContactGuide();
+                    clips[clipIdx].sourceStart =
+                        clipSourceStart(clips[clipIdx]) + (newStart - clips[clipIdx].start);
                     clips[clipIdx].start = newStart;
-                    document.getElementById('studioVideo').currentTime = newStart;
+                    document.getElementById('studioVideo').currentTime =
+                        clips[clipIdx].sourceStart;
                 } else {
                     let newEnd = Math.max(initialStart + 0.2, Math.min(currentVideoDuration, initialEnd + timeDelta));
                     
@@ -1008,7 +1157,8 @@ function renderTimelineClips() {
 
                     if (!snapped) hideMagneticContactGuide();
                     clips[clipIdx].end = newEnd;
-                    document.getElementById('studioVideo').currentTime = newEnd;
+                    document.getElementById('studioVideo').currentTime =
+                        clipSourceStart(clips[clipIdx]) + (newEnd - clips[clipIdx].start);
                 }
                 renderTimelineClips();
             }
@@ -1088,7 +1238,7 @@ function renderTimelineClips() {
                             vid.src = c.url;
                             vid.load();
                         }
-                        vid.currentTime = c.start;
+                        vid.currentTime = clipSourceStart(c);
                     }
                     if (mobVid) {
                         mobVid.classList.remove('hidden');
@@ -1096,7 +1246,7 @@ function renderTimelineClips() {
                             mobVid.src = c.url;
                             mobVid.load();
                         }
-                        mobVid.currentTime = c.start;
+                        mobVid.currentTime = clipSourceStart(c);
                     }
                 } else {
                     if (img) img.classList.add('hidden');
@@ -1128,7 +1278,7 @@ function renderTimelineClips() {
 
             saveHistory();
             const vid = document.getElementById('studioVideo');
-            const curTime = vid.currentTime;
+            const curTime = sourceToTimeline(clips, selectedClipIndex, vid.currentTime);
             const c = clips[selectedClipIndex];
 
             if (!c || curTime <= c.start || curTime >= c.end) {
@@ -1144,6 +1294,7 @@ function renderTimelineClips() {
             const baseLabel = (target.label || 'Vídeo').replace(/ \(Parte \d+\)$/, '');
             const firstHalf = {
                 ...target,
+                sourceStart: clipSourceStart(target),
                 id: 'clip_' + Date.now() + '_a',
                 start: target.start,
                 end: curTime,
@@ -1151,6 +1302,7 @@ function renderTimelineClips() {
             };
             const secondHalf = {
                 ...target,
+                sourceStart: clipSourceStart(target) + (curTime - target.start),
                 id: 'clip_' + Date.now() + '_b',
                 start: curTime,
                 end: target.end,
