@@ -1,0 +1,152 @@
+/* Layout desktop (notebook) — grade fixa do editor.
+   Carregado depois de theme.css/tailwind-lite.css. Só vale >=769px;
+   o layout do telefone (<=768px / mode-mobile) não é tocado aqui. */
+
+@media (min-width: 769px) {
+  body.mode-desktop { height: 100dvh; overflow: hidden; }
+
+  /* Barra superior única */
+  body.mode-desktop header.header-bar {
+    height: 56px; min-height: 56px; flex: 0 0 56px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  body.mode-desktop header.header-bar > div:first-child { flex: 1 1 auto; min-width: 0; }
+  body.mode-desktop #mainSuiteTabs {
+    display: flex; overflow-x: auto; scrollbar-width: none; flex: 0 1 auto; min-width: 0;
+  }
+  body.mode-desktop #mainSuiteTabs::-webkit-scrollbar { display: none; }
+  body.mode-desktop #mainSuiteTabs .tool-pill-btn {
+    width: auto; min-width: 44px; min-height: 44px; padding: 0 10px; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  body.mode-desktop #btnUploadDropdown,
+  body.mode-desktop header .btn-primary { min-height: 44px; font-size: 13px; white-space: nowrap; }
+  body.mode-desktop #exportLabel { display: inline !important; }
+  body.mode-desktop #localBadge { display: none !important; }
+  @media (min-width: 1700px) { body.mode-desktop #localBadge { display: flex !important; } }
+
+  /* Grade do editor: dock | mídia | centro (prévia+timeline) | inspetor | dock */
+  body.mode-desktop #desktopLayout {
+    display: flex; flex-direction: row; flex: 1 1 auto;
+    width: 100%; min-height: 0; overflow: hidden;
+  }
+  body.mode-desktop #clipchampVerticalDock {
+    width: 72px; flex: 0 0 72px; display: flex; flex-direction: column;
+    align-items: center; gap: 6px; padding: 10px 6px; overflow-y: auto;
+  }
+  body.mode-desktop #clipchampVerticalDock .dock-tool-btn {
+    width: 60px; min-height: 58px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px; font-size: 11px;
+  }
+  body.mode-desktop #clipchampVerticalDock .dock-tool-btn span { font-size: 11px !important; }
+
+  body.mode-desktop #clipchampDrawer {
+    width: clamp(280px, 24vw, 340px); min-width: 240px; max-width: 520px;
+    flex: 0 0 auto; display: flex; flex-direction: column; overflow: hidden;
+  }
+  body.mode-desktop #clipchampDrawer.drawer-collapsed { display: none !important; }
+  body.mode-desktop #drawerContent { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  body.mode-desktop #drawerTitle { font-size: 14px; }
+  body.mode-desktop .resizer-v { flex: 0 0 4px; }
+
+  /* Centro: prévia em cima, timeline embaixo, largura toda do centro */
+  body.mode-desktop #clipchampCenterWorkspace {
+    flex: 1 1 auto; min-width: 0; min-height: 0;
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+  }
+  body.mode-desktop #canvasContainer {
+    flex: 1 1 auto; min-height: 0; min-width: 0; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    padding: 68px 20px 68px; overflow: hidden;
+    container-type: size;
+  }
+  /* Barra flutuante da prévia: centrada, sem sobrepor o vídeo */
+  body.mode-desktop #canvasContainer > .absolute.top-3 {
+    top: 12px; left: 50%; transform: translateX(-50%);
+    min-height: 44px; display: flex; align-items: center; gap: 8px;
+    padding: 4px 10px; white-space: nowrap;
+  }
+  body.mode-desktop #btnAspectDropdown,
+  body.mode-desktop #btnTopCcTranscribe,
+  body.mode-desktop #btnFitCover { min-height: 40px; font-size: 13px; padding: 0 12px; }
+
+  /* Prévia: proporção respeitada, nunca maior que a área disponível */
+  body.mode-desktop #playerFrame {
+    position: relative; flex: 0 0 auto; margin: auto;
+    width: min(100cqw, calc(100cqh * var(--player-ar, 0.5625)));
+    max-width: 100%; max-height: 100%; aspect-ratio: 9 / 16;
+    background: #000; overflow: hidden;
+  }
+  body.mode-desktop #studioVideo,
+  body.mode-desktop #studioImage { width: 100%; height: 100%; display: block; }
+  body.mode-desktop #emptyHero { padding: 24px; }
+  body.mode-desktop #emptyHero .font-semibold { font-size: 16px; }
+  body.mode-desktop #subtitleDraggableWrapper { max-width: 92%; }
+  body.mode-desktop #subtitleDraggableWrapper.no-video { display: none; }
+  body.mode-desktop #subtitleBox { font-size: clamp(18px, 3.4cqh, 30px); }
+  body.mode-desktop #playerViewportControls {
+    bottom: 12px; left: 50%; transform: translateX(-50%);
+    min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 2px 12px;
+  }
+  body.mode-desktop #playerViewportControls .btn-icon { width: 40px; height: 40px; min-width: 40px; }
+
+  /* Timeline embaixo, largura útil inteira do centro */
+  body.mode-desktop #resizerTimeline { flex: 0 0 8px; width: 100%; }
+  body.mode-desktop #bottomTimeline {
+    flex: 0 0 auto; height: clamp(224px, 32vh, 304px);
+    width: 100%; min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  }
+  body.mode-desktop #bottomTimelineToolbar {
+    flex: 0 0 52px; height: 52px; display: flex; align-items: center;
+    justify-content: space-between; gap: 12px; padding: 0 14px; overflow-x: auto;
+  }
+  body.mode-desktop #bottomTimelineToolbar .btn-icon {
+    width: 40px; height: 40px; min-width: 40px; min-height: 40px;
+  }
+  body.mode-desktop #btnSplit { min-height: 44px; padding: 0 16px; font-size: 13px; white-space: nowrap; }
+  body.mode-desktop #btnPlayPause { width: 44px; height: 44px; min-width: 44px; }
+  body.mode-desktop #timelineTimecode { font-size: 14px; white-space: nowrap; }
+  body.mode-desktop #timelineTracksArea { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  body.mode-desktop #timelineTracksArea .w-36 { width: 132px; min-height: 40px; font-size: 11px; }
+
+  /* Inspetor e dock direito */
+  body.mode-desktop #rightInspectorPanel {
+    width: 300px; min-width: 280px; max-width: 340px; flex: 0 0 auto;
+    flex-direction: column; overflow: hidden; font-size: 13px;
+  }
+  body.mode-desktop #rightInspectorPanel:not(.hidden) { display: flex; }
+  body.mode-desktop #clipchampRightDock {
+    width: 64px; flex: 0 0 64px; display: flex; flex-direction: column;
+    align-items: center; gap: 6px; padding: 10px 4px; overflow-y: auto;
+  }
+  body.mode-desktop #clipchampRightDock .right-dock-btn {
+    width: 56px; min-height: 56px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px;
+  }
+  body.mode-desktop #clipchampRightDock .right-dock-btn span { font-size: 10px !important; }
+
+  /* Notebook menor (1366px): encolhe o acessório, nunca a timeline */
+  @media (max-width: 1500px) {
+    body.mode-desktop #headerLogo { display: none !important; }
+    body.mode-desktop #libraryLabel { display: none !important; }
+    body.mode-desktop #clipchampDrawer { width: 300px; }
+    body.mode-desktop #mainSuiteTabs .tool-pill-btn { padding: 0 8px; font-size: 12px; }
+  }
+  @media (max-width: 1100px) {
+    body.mode-desktop #mainSuiteTabs .tab-label { display: none; }
+    body.mode-desktop #clipchampDrawer { width: 260px; min-width: 240px; }
+    body.mode-desktop #clipchampVerticalDock { width: 60px; flex-basis: 60px; }
+    body.mode-desktop #clipchampRightDock { width: 52px; flex-basis: 52px; }
+    body.mode-desktop #currentVideoTitle { max-width: 90px !important; }
+    body.mode-desktop #desktopLayout { position: relative; }
+    body.mode-desktop #rightInspectorPanel {
+      position: absolute; top: 0; bottom: 0; right: 52px; z-index: 40;
+      box-shadow: -12px 0 32px rgba(0,0,0,0.55);
+    }
+    body.mode-desktop #canvasContainer > .absolute.top-3 { max-width: 96%; overflow-x: auto; }
+  }
+  @supports not (width: 1cqw) {
+    body.mode-desktop #playerFrame { width: auto; height: 100%; max-width: 100%; }
+  }
+}
