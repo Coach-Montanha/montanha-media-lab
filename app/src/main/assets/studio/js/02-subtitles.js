@@ -314,6 +314,8 @@
 
             document.getElementById('currentVideoTitle').innerText = displayName;
             document.getElementById('emptyHero').style.display = 'none';
+            const subWrapDesk = document.getElementById('subtitleDraggableWrapper');
+            if (subWrapDesk) subWrapDesk.classList.remove('no-video');
 
             const mobEmpty = document.getElementById('mobileEmptyState');
             if (mobEmpty) mobEmpty.classList.add('hidden');
@@ -411,6 +413,10 @@
                     vid.src = item.download_url;
                     vid.load();
                 }
+                const heroDesk = document.getElementById('emptyHero');
+                if (heroDesk) heroDesk.style.display = 'none';
+                const wrapDesk = document.getElementById('subtitleDraggableWrapper');
+                if (wrapDesk) wrapDesk.classList.remove('no-video');
                 selectedClipIndex = 0;
             }
 
@@ -456,7 +462,8 @@ function setupPanelResizers() {
 
                 window.addEventListener('mousemove', (e) => {
                     if (!isResizing) return;
-                    const newWidth = Math.max(260, Math.min(680, e.clientX - 56));
+                    const dockW = (document.getElementById('clipchampVerticalDock') || {}).offsetWidth || 56;
+                    const newWidth = Math.max(260, Math.min(680, e.clientX - dockW));
                     leftPanel.style.width = `${newWidth}px`;
                 });
 

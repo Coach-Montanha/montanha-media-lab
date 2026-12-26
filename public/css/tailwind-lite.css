@@ -187,8 +187,8 @@
 .fixed{position:fixed}
 .flex{display:flex}
 .flex-1{flex:1 1 0%}
-.flex-col{flex-direction:col}
-.flex-wrap{flex-direction:wrap}
+.flex-col{flex-direction:column}
+.flex-wrap{flex-wrap:wrap}
 .focus\:border-\[\#C9A227\]:focus{border-color:#C9A227}
 .focus\:border-amber-400:focus{border-color:#fbbf24}
 .focus\:border-emerald-400:focus{border-color:#34d399}
@@ -410,9 +410,9 @@
 .opacity-60{opacity:0.6}
 .opacity-70{opacity:0.7}
 .opacity-80{opacity:0.8}
-.overflow-hidden{overflow:overflow:hidden}
-.overflow-x-auto{overflow:overflow-x:auto}
-.overflow-y-auto{overflow:overflow-y:auto}
+.overflow-hidden{overflow:hidden}
+.overflow-x-auto{overflow-x:auto}
+.overflow-y-auto{overflow-y:auto}
 .p-0{padding:0}
 .p-0\.5{padding:0.125rem}
 .p-1{padding:0.25rem}

@@ -351,12 +351,18 @@
                 '16/9': { id: 'ratio_16_9', style: '16/9' },
                 '1/1': { id: 'ratio_1_1', style: '1/1' },
                 '4/5': { id: 'ratio_4_5', style: '4/5' },
+                '4/3': { id: 'ratio_4_3', style: '4/3' },
+                '2/3': { id: 'ratio_2_3', style: '2/3' },
                 '3/4': { id: 'ratio_3_4', style: '3/4' },
                 '2.35/1': { id: 'ratio_235_1', style: '2.35/1' }
             };
 
             const cfg = ratioMap[ratio] || ratioMap['9/16'];
-            if (frame) frame.style.aspectRatio = cfg.style;
+            if (frame) {
+                frame.style.aspectRatio = cfg.style;
+                const parts = cfg.style.split('/').map(Number);
+                if (parts.length === 2 && parts[1]) frame.style.setProperty('--player-ar', String(parts[0] / parts[1]));
+            }
             const mobFrame = document.getElementById('mobilePlayerFrame');
             if (mobFrame) mobFrame.style.aspectRatio = cfg.style;
             const activeBtn = document.getElementById(cfg.id);
@@ -1063,6 +1069,10 @@ function renderTimelineClips() {
                 const mobImg = document.getElementById('mobileImage');
                 const mobEmpty = document.getElementById('mobileEmptyState');
                 if (mobEmpty) mobEmpty.classList.add('hidden');
+                const heroDesk = document.getElementById('emptyHero');
+                if (heroDesk) heroDesk.style.display = 'none';
+                const wrapDesk = document.getElementById('subtitleDraggableWrapper');
+                if (wrapDesk) wrapDesk.classList.remove('no-video');
 
                 if (c.isImage && c.url) {
                     if (img) { img.src = c.url; img.classList.remove('hidden'); }
@@ -1165,6 +1175,10 @@ function renderTimelineClips() {
             
             const mobEmpty = document.getElementById('mobileEmptyState');
             if (mobEmpty) mobEmpty.classList.remove('hidden');
+            const deskEmpty = document.getElementById('emptyHero');
+            if (deskEmpty) deskEmpty.style.display = '';
+            const subWrap = document.getElementById('subtitleDraggableWrapper');
+            if (subWrap) subWrap.classList.add('no-video');
             const mobTrackLabel = document.getElementById('mobileTrackLabel');
             if (mobTrackLabel) mobTrackLabel.innerText = 'Carregue um vídeo';
             const curTimeEl = document.getElementById('mobileTimeCur');
