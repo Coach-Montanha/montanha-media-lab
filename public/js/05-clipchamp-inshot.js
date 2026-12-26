@@ -350,6 +350,7 @@
 
             const blankClip = {
                 id: 'clip_blank_' + Date.now(),
+                sourceStart: 0,
                 start: lastEnd,
                 end: lastEnd + dur,
                 label: 'Em branco',
@@ -766,11 +767,15 @@
                 if (maxScroll > 0) {
                     const pct = Math.min(1, Math.max(0, scrollLeft / maxScroll));
                     const cur = pct * total;
-                    const mobVid = document.getElementById('mobileVideo');
-                    const deskVid = document.getElementById('studioVideo');
-                    if (mobVid) mobVid.currentTime = cur;
-                    if (deskVid) deskVid.currentTime = cur;
-                    updateTimecodeDisplay(cur);
+                    if (typeof seekToTimelineTime === 'function') {
+                        seekToTimelineTime(cur);
+                    } else {
+                        const mobVid = document.getElementById('mobileVideo');
+                        const deskVid = document.getElementById('studioVideo');
+                        if (mobVid) mobVid.currentTime = cur;
+                        if (deskVid) deskVid.currentTime = cur;
+                        updateTimecodeDisplay(cur);
+                    }
                 }
             });
 

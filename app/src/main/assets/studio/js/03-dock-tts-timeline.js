@@ -309,6 +309,7 @@
             const clipIdx = clips.length;
             const newClip = {
                 id: 'clip_tts_' + Date.now(),
+                sourceStart: 0,
                 start: clips.length > 0 ? clips[clips.length - 1].end : 0,
                 end: (clips.length > 0 ? clips[clips.length - 1].end : 0) + duration,
                 label: `TTS Neural (${voiceLabel})`,
@@ -395,6 +396,9 @@
 
             const clone = {
                 id: 'clip_dup_' + Date.now(),
+                sourceStart: (typeof clipSourceStart === 'function')
+                    ? clipSourceStart(target) : target.start,
+                url: target.url,
                 start: target.end,
                 end: target.end + dur,
                 label: target.label + ' (Cópia)',
@@ -524,6 +528,10 @@
                         const baseLabel = target.label.replace(/\s*\(Parte \d+\)|\s*\(Fala \d+\)/g, '');
                         const newClips = segments.map((seg, i) => ({
                             id: `clip_ai_${Date.now()}_${i}`,
+                            sourceStart: (typeof clipSourceStart === 'function')
+                                ? clipSourceStart(target) + (seg.start - target.start)
+                                : seg.start,
+                            url: target.url,
                             start: seg.start,
                             end: seg.end,
                             label: `${baseLabel} (Fala ${i + 1})`
@@ -780,6 +788,11 @@
             }
 
             if (vid.paused) {
+                // No fim do último clipe, play recomeça do início em vez
+                // de ficar preso no fim / saltar para o clipe selecionado.
+                if (clips.length > 0 && vid.currentTime >= clips[clips.length - 1].end - 0.05) {
+                    seekToTimelineTime(clips[0].start);
+                }
                 const p = vid.play();
                 if (p !== undefined) {
                     p.then(() => {
@@ -898,7 +911,9 @@
 
         function stepFrame(frames) {
             const vid = document.getElementById('studioVideo');
-            vid.currentTime = Math.max(0, Math.min(vid.duration, vid.currentTime + (frames / 30)));
+            const t = Math.max(0, Math.min(vid.duration || 0, vid.currentTime + (frames / 30)));
+            if (typeof seekToTimelineTime === 'function') seekToTimelineTime(t);
+            else vid.currentTime = t;
         }
 
         function applySpeedChange(val) {

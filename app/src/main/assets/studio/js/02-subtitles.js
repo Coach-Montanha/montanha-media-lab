@@ -96,8 +96,9 @@
             if (!seg) return;
             const vid = document.getElementById('studioVideo');
             if (vid) {
-                vid.currentTime = seg.start;
-                updatePlayheadUI();
+                if (typeof seekToTimelineTime === 'function') seekToTimelineTime(seg.start);
+                else vid.currentTime = seg.start;
+                if (typeof updatePlayheadPosition === 'function') updatePlayheadPosition();
                 updateActiveSubtitles(seg.start);
             }
         }
@@ -394,6 +395,7 @@
             saveHistory();
             const newClip = {
                 id: 'clip_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                sourceStart: 0,
                 start: lastEnd,
                 end: lastEnd + dur,
                 label: item.name,

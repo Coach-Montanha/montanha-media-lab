@@ -63,6 +63,7 @@
                             const lastEnd = clips.length > 0 ? clips[clips.length - 1].end : 0;
                             clips.push({
                                 id: 'clip_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                                sourceStart: 0,
                                 start: lastEnd,
                                 end: lastEnd + mediaDur,
                                 label: mediaName,
@@ -96,6 +97,7 @@
                     const lastEnd = clips.length > 0 ? clips[clips.length - 1].end : 0;
                     clips.push({
                         id: 'clip_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                        sourceStart: 0,
                         start: lastEnd,
                         end: lastEnd + (firstVideoData.duration || 5),
                         label: firstVideoData.name,

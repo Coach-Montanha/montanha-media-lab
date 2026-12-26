@@ -135,16 +135,14 @@
             const trackArea = document.getElementById('timelineTracksArea');
             const t = f2SeekTimeFromX(e.clientX, ruler.getBoundingClientRect().left, ruler.scrollLeft);
             if (t === null) return;
-            document.getElementById('studioVideo').currentTime = t;
-            updatePlayheadPosition();
+            seekToTimelineTime(t);
         };
 
         seekByTimelineClick = function (e) {
             const trackArea = document.getElementById('timelineTracksArea');
             const t = f2SeekTimeFromX(e.clientX, trackArea.getBoundingClientRect().left, trackArea.scrollLeft);
             if (t === null) return;
-            document.getElementById('studioVideo').currentTime = t;
-            updatePlayheadPosition();
+            seekToTimelineTime(t);
         };
 
         startNeedleDrag = function (e) {
@@ -166,8 +164,7 @@
                 } else {
                     hideMagneticContactGuide();
                 }
-                document.getElementById('studioVideo').currentTime = seekTime;
-                updatePlayheadPosition();
+                seekToTimelineTime(seekTime);
             }
             function onNeedleUp() {
                 hideMagneticContactGuide();
